@@ -1,0 +1,2210 @@
+{
+ "schema": 1,
+ "families": {
+  "xtool": {
+   "title": "XTool precompressor",
+   "role": "codec",
+   "filenames": [
+    "xtool.exe",
+    "cls-xtool*.dll"
+   ],
+   "product_names": [
+    "xtool",
+    "cls_xtool"
+   ],
+   "upstream_repository": "https://github.com/Razor12911/xtool",
+   "license": "MIT",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc"
+   ],
+   "supported_format_versions": [
+    "XTL0 0.4 and later",
+    "0.9 literal records"
+   ],
+   "validation_status": "SYNTHETICALLY_VALIDATED",
+   "note": "The sources stop at 0.7.9 and need Delphi on Windows. farc reads the container; it does not cover every record codec. No 0.9 source is public."
+  },
+  "xtool-ui": {
+   "title": "XTool user interface",
+   "role": "interface",
+   "filenames": [
+    "xtoolui.dll"
+   ],
+   "product_names": [
+    "xtoolui"
+   ],
+   "upstream_repository": "https://github.com/Razor12911/xtool",
+   "license": "MIT",
+   "native_linux_available": false,
+   "native_arm64_available": false,
+   "compatible_backend": [],
+   "supported_format_versions": [],
+   "validation_status": "UNSUPPORTED",
+   "note": "Not needed for decoding."
+  },
+  "ytool": {
+   "title": "ytool precompressor",
+   "role": "codec",
+   "filenames": [
+    "ytool.exe",
+    "ytool-*.exe"
+   ],
+   "product_names": [
+    "ytool"
+   ],
+   "upstream_repository": "https://github.com/YadeWira/ytool",
+   "license": "MIT, with third-party parts",
+   "native_linux_available": true,
+   "native_arm64_available": false,
+   "compatible_backend": [],
+   "supported_format_versions": [
+    "XTP1",
+    "XTP2"
+   ],
+   "validation_status": "DECODER_UNAVAILABLE",
+   "note": "Official Linux x86-64 builds exist. Its container differs from XTool's; no backend here reads it."
+  },
+  "reflate": {
+   "title": "Reflate DEFLATE reconstruction",
+   "role": "codec",
+   "filenames": [
+    "hif2raw*.dll",
+    "raw2hif*.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "",
+   "license": "not established, closed source",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc",
+    "fitunpack-recon:reflate"
+   ],
+   "supported_format_versions": [
+    "HIF as shipped with XTool"
+   ],
+   "validation_status": "SYNTHETICALLY_VALIDATED",
+   "note": "farc carries an independent decoder. The official XTool releases ship the encoder raw2hif, but no fixture has been made with it. Not interchangeable with preflate."
+  },
+  "preflate": {
+   "title": "preflate DEFLATE reconstruction",
+   "role": "codec",
+   "filenames": [
+    "preflate*.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "https://github.com/deus-libri/preflate",
+   "license": "Apache-2.0",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc",
+    "fitunpack-recon:preflate"
+   ],
+   "supported_format_versions": [
+    "0.3.5"
+   ],
+   "validation_status": "SYNTHETICALLY_VALIDATED",
+   "note": "Unrelated to the preflate-rs correction format."
+  },
+  "precomp": {
+   "title": "Precomp",
+   "role": "codec",
+   "filenames": [
+    "precomp*.exe",
+    "precomf*.exe"
+   ],
+   "product_names": [
+    "precomp"
+   ],
+   "upstream_repository": "https://github.com/schnaader/precomp-cpp",
+   "license": "Apache-2.0",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc",
+    "fitunpack-recon:precomp"
+   ],
+   "supported_format_versions": [
+    "PCF 0.4.8"
+   ],
+   "validation_status": "SYNTHETICALLY_VALIDATED",
+   "note": "PCF files name the version that wrote them. Only 0.4.8 without on-the-fly compression is validated; earlier versions are refused."
+  },
+  "srep": {
+   "title": "SREP",
+   "role": "codec",
+   "filenames": [
+    "srep*.exe",
+    "cls-srep*.dll"
+   ],
+   "product_names": [
+    "srep"
+   ],
+   "upstream_repository": "https://github.com/Intensity/srep",
+   "license": "not established",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc",
+    "srep"
+   ],
+   "supported_format_versions": [
+    "m3yf",
+    "m3f:l256"
+   ],
+   "validation_status": "REAL_SAMPLE_VALIDATED",
+   "note": "ARM64 through farc."
+  },
+  "freearc": {
+   "title": "FreeArc",
+   "role": "codec",
+   "filenames": [
+    "arc.exe",
+    "unarc.exe",
+    "unarc*.dll",
+    "facompress*.dll",
+    "freearc*.exe"
+   ],
+   "product_names": [
+    "freearc"
+   ],
+   "upstream_repository": "https://github.com/mirror/freearc",
+   "license": "mixed, GPL for some codecs",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc",
+    "fitunpack-freearc"
+   ],
+   "supported_format_versions": [
+    "FreeArc 0.67 codecs"
+   ],
+   "validation_status": "SYNTHETICALLY_VALIDATED",
+   "note": "fitunpack reads the archive structure itself. Encrypted archives are not supported."
+  },
+  "lolz": {
+   "title": "LOLZ / Magic2",
+   "role": "codec",
+   "filenames": [
+    "cls-magic2*.exe",
+    "cls-magic2*.dll",
+    "cls-lolz*.exe",
+    "cls-lolz*.dll",
+    "lolz*.exe"
+   ],
+   "product_names": [],
+   "upstream_repository": "",
+   "license": "closed source",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc",
+    "native:magic2"
+   ],
+   "supported_format_versions": [
+    "v22c4b"
+   ],
+   "validation_status": "REAL_SAMPLE_VALIDATED",
+   "note": "The native worker accepts only the pinned x86-64 file. ARM64 through farc."
+  },
+  "razor": {
+   "title": "Razor",
+   "role": "codec",
+   "filenames": [
+    "rz.exe",
+    "rz-*.exe",
+    "cls-rz*.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "",
+   "license": "closed source",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc",
+    "native:razor"
+   ],
+   "supported_format_versions": [
+    "1.03.7"
+   ],
+   "validation_status": "REAL_SAMPLE_VALIDATED",
+   "note": "The native worker accepts only the pinned x86-64 file. ARM64 through farc."
+  },
+  "zlib": {
+   "title": "zlib",
+   "role": "codec",
+   "filenames": [
+    "zlib1.dll",
+    "zlibwapi.dll",
+    "zlib.dll"
+   ],
+   "product_names": [
+    "zlib",
+    "zlib.dll"
+   ],
+   "upstream_repository": "https://github.com/madler/zlib",
+   "license": "Zlib",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "fitunpack-recon:zlib"
+   ],
+   "supported_format_versions": [
+    "RFC 1951"
+   ],
+   "validation_status": "SYNTHETICALLY_VALIDATED",
+   "note": ""
+  },
+  "zstd": {
+   "title": "Zstandard",
+   "role": "codec",
+   "filenames": [
+    "libzstd*.dll",
+    "zstd.exe"
+   ],
+   "product_names": [
+    "zstandard"
+   ],
+   "upstream_repository": "https://github.com/facebook/zstd",
+   "license": "BSD-3-Clause or GPL-2.0",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "native:xtl0"
+   ],
+   "supported_format_versions": [
+    "RFC 8878"
+   ],
+   "validation_status": "REAL_SAMPLE_VALIDATED",
+   "note": "Exact recompression depends on the encoder version: a matching library is required, not just any zstd."
+  },
+  "lz4": {
+   "title": "LZ4",
+   "role": "codec",
+   "filenames": [
+    "liblz4*.dll",
+    "lz4.exe"
+   ],
+   "product_names": [
+    "lz4"
+   ],
+   "upstream_repository": "https://github.com/lz4/lz4",
+   "license": "BSD-2-Clause",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc"
+   ],
+   "supported_format_versions": [
+    "XTL0 LZ4 and LZ4HC records of 1.10.0"
+   ],
+   "validation_status": "SYNTHETICALLY_VALIDATED",
+   "note": "Exact recompression depends on the encoder version."
+  },
+  "fast-lzma2": {
+   "title": "Fast LZMA2",
+   "role": "codec",
+   "filenames": [
+    "fast-lzma2.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "https://github.com/conor42/fast-lzma2",
+   "license": "BSD or GPL-2.0",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [],
+   "supported_format_versions": [
+    "LZMA2"
+   ],
+   "validation_status": "DECODER_UNAVAILABLE",
+   "note": ""
+  },
+  "brunsli": {
+   "title": "Brunsli",
+   "role": "codec",
+   "filenames": [
+    "brunsli*.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "https://github.com/google/brunsli",
+   "license": "MIT",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc"
+   ],
+   "supported_format_versions": [],
+   "validation_status": "RECOGNIZED",
+   "note": "Inside Precomp files only; no fixture here."
+  },
+  "packjpg": {
+   "title": "packJPG",
+   "role": "codec",
+   "filenames": [
+    "packjpg*.dll",
+    "packjpg*.exe"
+   ],
+   "product_names": [
+    "packjpg"
+   ],
+   "upstream_repository": "https://github.com/packjpg/packJPG",
+   "license": "LGPL-3.0",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "farc"
+   ],
+   "supported_format_versions": [],
+   "validation_status": "RECOGNIZED",
+   "note": "Inside Precomp files only; no fixture here."
+  },
+  "jojpeg": {
+   "title": "jojpeg",
+   "role": "codec",
+   "filenames": [
+    "jojpeg*.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "",
+   "license": "not established",
+   "native_linux_available": false,
+   "native_arm64_available": false,
+   "compatible_backend": [],
+   "supported_format_versions": [],
+   "validation_status": "UNSUPPORTED",
+   "note": "No public source was found."
+  },
+  "flac": {
+   "title": "FLAC",
+   "role": "codec",
+   "filenames": [
+    "libflac*.dll",
+    "flac.exe"
+   ],
+   "product_names": [
+    "flac"
+   ],
+   "upstream_repository": "https://github.com/xiph/flac",
+   "license": "BSD-3-Clause",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [],
+   "supported_format_versions": [],
+   "validation_status": "DECODER_UNAVAILABLE",
+   "note": ""
+  },
+  "lzo": {
+   "title": "LZO",
+   "role": "codec",
+   "filenames": [
+    "lzo2.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "https://www.oberhumer.com/opensource/lzo/",
+   "license": "GPL-2.0-or-later",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [],
+   "supported_format_versions": [],
+   "validation_status": "DECODER_UNAVAILABLE",
+   "note": ""
+  },
+  "oodle": {
+   "title": "Oodle Data Compression",
+   "role": "codec",
+   "filenames": [
+    "oo2core*.dll"
+   ],
+   "product_names": [
+    "oodle"
+   ],
+   "upstream_repository": "",
+   "license": "proprietary",
+   "native_linux_available": false,
+   "native_arm64_available": false,
+   "compatible_backend": [],
+   "supported_format_versions": [],
+   "validation_status": "UNSUPPORTED",
+   "note": "A licensed SDK is required. The file is never loaded."
+  },
+  "xdelta3": {
+   "title": "xdelta3",
+   "role": "codec",
+   "filenames": [
+    "xdelta3*.dll",
+    "xdelta3*.exe",
+    "xdelta*.exe"
+   ],
+   "product_names": [
+    "xdelta3"
+   ],
+   "upstream_repository": "https://github.com/jmacd/xdelta",
+   "license": "Apache-2.0",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [],
+   "supported_format_versions": [
+    "VCDIFF"
+   ],
+   "validation_status": "RECOGNIZED",
+   "note": ""
+  },
+  "hdiffpatch": {
+   "title": "HDiffPatch",
+   "role": "codec",
+   "filenames": [
+    "hpatchz.exe",
+    "hdiffz.exe"
+   ],
+   "product_names": [
+    "hdiffpatch",
+    "hpatchz"
+   ],
+   "upstream_repository": "https://github.com/sisong/HDiffPatch",
+   "license": "MIT",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "hpatchz"
+   ],
+   "supported_format_versions": [
+    "HDIFF13"
+   ],
+   "validation_status": "REAL_SAMPLE_VALIDATED",
+   "note": "Used by one reconstruction profile."
+  },
+  "7zip": {
+   "title": "7-Zip",
+   "role": "codec",
+   "filenames": [
+    "7z.exe",
+    "7za.exe",
+    "7zr.exe",
+    "7z.dll",
+    "7za.dll",
+    "7zxa.dll"
+   ],
+   "product_names": [
+    "7-zip"
+   ],
+   "upstream_repository": "https://www.7-zip.org/",
+   "license": "LGPL-2.1-or-later, with unRAR restriction",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [],
+   "supported_format_versions": [],
+   "validation_status": "DECODER_UNAVAILABLE",
+   "note": ""
+  },
+  "directstorage": {
+   "title": "Microsoft DirectStorage",
+   "role": "runtime",
+   "filenames": [
+    "dstorage.dll",
+    "dstoragecore.dll"
+   ],
+   "product_names": [
+    "directstorage"
+   ],
+   "upstream_repository": "",
+   "license": "Microsoft redistributable",
+   "native_linux_available": false,
+   "native_arm64_available": false,
+   "compatible_backend": [],
+   "supported_format_versions": [],
+   "validation_status": "UNSUPPORTED",
+   "note": ""
+  },
+  "inno-setup": {
+   "title": "Inno Setup",
+   "role": "installer",
+   "filenames": [
+    "iscc.exe",
+    "iscmplr.dll",
+    "compil32.exe",
+    "islzma*.dll",
+    "isunzlib.dll",
+    "isbunzip.dll",
+    "iszlib.dll",
+    "isbzip.dll",
+    "setup.e32",
+    "setupldr.e32",
+    "_setup64.tmp",
+    "_isdecmp.dll"
+   ],
+   "product_names": [
+    "inno setup"
+   ],
+   "upstream_repository": "https://github.com/jrsoftware/issrc",
+   "license": "Inno Setup License",
+   "native_linux_available": true,
+   "native_arm64_available": true,
+   "compatible_backend": [
+    "innoextract"
+   ],
+   "supported_format_versions": [
+    "1.2.10 to 6.0.5 (innoextract 1.9)"
+   ],
+   "validation_status": "REAL_SAMPLE_VALIDATED",
+   "note": ""
+  }
+ },
+ "backends": [
+  {
+   "id": "farc",
+   "repository": "https://github.com/Enn3Developer/farc",
+   "revision": "3ab222b",
+   "license": "MIT OR Apache-2.0",
+   "language": "Rust",
+   "env": "FITUNPACK_FARC",
+   "tool": "farc",
+   "linux_x86_64": "VALIDATED",
+   "linux_arm64": "VALIDATED_UNDER_EMULATION",
+   "streaming": true,
+   "order": 2
+  },
+  {
+   "id": "fitunpack-recon",
+   "repository": "this project, on farc-core and microsoft/preflate-rs",
+   "revision": "API 1",
+   "license": "MIT OR Apache-2.0",
+   "language": "Rust",
+   "env": "FITUNPACK_RECON",
+   "tool": "fitunpack-recon",
+   "linux_x86_64": "VALIDATED",
+   "linux_arm64": "VALIDATED_UNDER_EMULATION",
+   "streaming": false,
+   "order": 2
+  },
+  {
+   "id": "fitunpack-freearc",
+   "repository": "https://github.com/mirror/freearc",
+   "revision": "71f3ab3",
+   "license": "mixed, GPL for some codecs; built locally",
+   "language": "C++",
+   "env": "FITUNPACK_FREEARC",
+   "tool": "fitunpack-freearc",
+   "linux_x86_64": "VALIDATED",
+   "linux_arm64": "VALIDATED_UNDER_EMULATION",
+   "streaming": true,
+   "order": 4
+  },
+  {
+   "id": "srep",
+   "repository": "https://github.com/Intensity/srep",
+   "revision": "",
+   "license": "not established",
+   "language": "C++",
+   "env": "FITUNPACK_SREP",
+   "tool": "srep",
+   "linux_x86_64": "VALIDATED",
+   "linux_arm64": "NOT_TESTED",
+   "streaming": true,
+   "order": 3
+  },
+  {
+   "id": "fitunpack-dispack",
+   "repository": "https://github.com/mirror/freearc",
+   "revision": "71f3ab3",
+   "license": "not established; built locally",
+   "language": "C++",
+   "env": "FITUNPACK_DISPACK",
+   "tool": "fitunpack-dispack",
+   "linux_x86_64": "VALIDATED",
+   "linux_arm64": "NOT_TESTED",
+   "streaming": true,
+   "order": 4
+  },
+  {
+   "id": "hpatchz",
+   "repository": "https://github.com/sisong/HDiffPatch",
+   "revision": "",
+   "license": "MIT",
+   "language": "C++",
+   "env": "FITUNPACK_HPATCHZ",
+   "tool": "hpatchz",
+   "linux_x86_64": "VALIDATED",
+   "linux_arm64": "NOT_TESTED",
+   "streaming": true,
+   "order": 3
+  },
+  {
+   "id": "innoextract",
+   "repository": "https://github.com/dscharrer/innoextract",
+   "revision": "",
+   "license": "Zlib",
+   "language": "C++",
+   "env": "FITUNPACK_INNOEXTRACT",
+   "tool": "innoextract",
+   "linux_x86_64": "VALIDATED",
+   "linux_arm64": "NOT_TESTED",
+   "streaming": true,
+   "order": 3
+  }
+ ],
+ "files": [
+  {
+   "family": "razor",
+   "filename": "rz-1.03.7-stdio.exe",
+   "sha256": "a84ccbd5083f45bf2d085ad0942619033376d4c5ed17a9263a4f34826a14c550",
+   "file_version": "1.03.7",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": ""
+  },
+  {
+   "family": "lolz",
+   "filename": "cls-magic2_x64.exe",
+   "sha256": "d92f7c60256509f74e36d9b5aab041fe44999b1a3910d70aa83c9d01f062ea29",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": ""
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "de09c5df6a732ad1a8060874c722fd0ef694e8be61acb1d12630a0d6e58e1531",
+   "file_version": "0.9.2",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": ""
+  },
+  {
+   "family": "brunsli",
+   "filename": "brunsli.dll",
+   "sha256": "fa733506fd549f114d74b5f063390687aa71c79ed13a5bcf862d63bb879a678a",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "directstorage",
+   "filename": "dstorage.dll",
+   "sha256": "1347296498710391508ef8c605298c73c1610c6610576819192959193d2bf036",
+   "file_version": "1.2.2305.1502",
+   "architecture": "x86-64",
+   "product_name": "DirectStorage",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "directstorage",
+   "filename": "dstoragecore.dll",
+   "sha256": "149baf4193dc1e5cc235702a96c9d3e2117b753d537ed505afe3fc022dc96acf",
+   "file_version": "1.2.2305.1502",
+   "architecture": "x86-64",
+   "product_name": "DirectStorage",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "fast-lzma2",
+   "filename": "fast-lzma2.dll",
+   "sha256": "22341ec1d6345fb3770f357e2bda585cb1db0883586842eccf36385847e08d54",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "fast-lzma2",
+   "filename": "fast-lzma2.dll",
+   "sha256": "bd2127fd4bb85fbd018713873eef2616200bc34a740f7a44faba02065285e1cb",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "flac",
+   "filename": "libFLAC_dynamic.dll",
+   "sha256": "f71e749fc871eca27741f59a8bb92612b8d9a56e2322a06d33326595f60f9ca2",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "freearc",
+   "filename": "Arc.exe",
+   "sha256": "b36b1be0a3c329675af4eece3193f08cf343ede57a6933033bf6004a50ab2a65",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "jojpeg",
+   "filename": "jojpeg_dll.dll",
+   "sha256": "e3d4264e0ddb8086661b6baad31a59e91a7459499740003aec69de081f7279b7",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "lz4",
+   "filename": "liblz4.dll",
+   "sha256": "1731d54f5ec77effa24beda1075105395aa9b9ff0a042a618a17204253c8a960",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "lzo",
+   "filename": "lzo2.dll",
+   "sha256": "253d6dd06d3b39fd0a3f9adcaf90f792c285d4cac174be6581748991b4d45d1e",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "lzo",
+   "filename": "lzo2.dll",
+   "sha256": "e9205d62d67c4d065baf7831a6704ede3af9d5b07b367e3dad8f3a506bbebe97",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "lzo",
+   "filename": "lzo2.dll",
+   "sha256": "ed19ff497441a2076d4cf6a4dfff8a1869ff48f5327f1dc592715ec5adac8340",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "oodle",
+   "filename": "oo2core_9_win64.dll",
+   "sha256": "019cafd2a2a955e4b12b34492162a9261053bef09c6cf3209a85b25a9952c613",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "oodle",
+   "filename": "oo2core_9_win64.dll",
+   "sha256": "e011172ed13b02150b12903748c0e7211a25612ad67be1d99e6407e409813282",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    }
+   ]
+  },
+  {
+   "family": "packjpg",
+   "filename": "packjpg_dll.dll",
+   "sha256": "86e6c75513b2ffd6a6f1cd601fa6951cb6555941e5403b05f41142de4499d7e2",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomf.exe",
+   "sha256": "0cfa67e14a7c5a6137054320c89aeb746a04443a41b61a38b8062d41dd71e196",
+   "file_version": "0.4.4",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.4.4",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.4",
+     "archive_sha256": "a373b47c18dbaf69fcc112682327c74da03c7aa1b78353934b4cd297e54fcaee"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomf.exe",
+   "sha256": "725dbe8d138a10cdbb25ac3e3ad8b72b2517647d733e9138ceedffe374f3b6e8",
+   "file_version": "0.4.7",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "v0.4.7",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.7",
+     "archive_sha256": "fcd308310135cdc1ae25b45288bcc5201f9cabf5a9e707cfb33b0f99c548de0b"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomf.exe",
+   "sha256": "ab2c18e4e6a1bf4afcc2443bdd106c342f493a9420fe4ab5970fd55347ef6113",
+   "file_version": "0.4.5",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.4.5",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.5",
+     "archive_sha256": "d32d722812176763e787d2492bd281b7a7b8d32589c54bcf337b2bf32c492b69"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomf.exe",
+   "sha256": "fb4ca003a4c967a6d134b339f2a835587a1422fdadeb897cfe7c52ec90018e94",
+   "file_version": "0.4.6",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "v0.4.6",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.6",
+     "archive_sha256": "8075375b1a83bc1b919513c0d9f16a13581478109862af35b6f1d8a0a966392b"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomf32.exe",
+   "sha256": "677075cbf90037d3f07f7dda0281d544b97d6ccec159a83f48186cd9ecc4832c",
+   "file_version": "0.4.7",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.4.7",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.7",
+     "archive_sha256": "fcd308310135cdc1ae25b45288bcc5201f9cabf5a9e707cfb33b0f99c548de0b"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomf32.exe",
+   "sha256": "967bf93eca2fc99a49a3dbc5d42e27d9d86726464ac4d504488a25755805d10d",
+   "file_version": "0.4.6",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.4.6",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.6",
+     "archive_sha256": "8075375b1a83bc1b919513c0d9f16a13581478109862af35b6f1d8a0a966392b"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomf64.exe",
+   "sha256": "6f9438051b9ff27d972b2eaf73a292cd428663fc93deebb12a8f53e109f15a1a",
+   "file_version": "0.4.5",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "v0.4.5",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.5",
+     "archive_sha256": "d32d722812176763e787d2492bd281b7a7b8d32589c54bcf337b2bf32c492b69"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomp.exe",
+   "sha256": "49b2d2fcb918861ef0acc7b66a211ca586c7c8654989bcd80906a1e7a46a0297",
+   "file_version": "0.4.5",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.4.5",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.5",
+     "archive_sha256": "d32d722812176763e787d2492bd281b7a7b8d32589c54bcf337b2bf32c492b69"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomp.exe",
+   "sha256": "67d9d78580eafdeef1c38a87f771358affa72891f1f77284e5b54584ddc0ec94",
+   "file_version": "0.4.4",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.4.4",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.4",
+     "archive_sha256": "a373b47c18dbaf69fcc112682327c74da03c7aa1b78353934b4cd297e54fcaee"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomp.exe",
+   "sha256": "aabca1ee4eebc1e6ddcee5cb0b654c1c82c26daa1dbcb63f6e5279852826515d",
+   "file_version": "0.4.7",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "v0.4.7",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.7",
+     "archive_sha256": "fcd308310135cdc1ae25b45288bcc5201f9cabf5a9e707cfb33b0f99c548de0b"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomp.exe",
+   "sha256": "fe4d44ed5188a2ba4d51f1ffb7252aaaab3ba2100b0cec6b007169b01319d328",
+   "file_version": "0.4.6",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "v0.4.6",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.6",
+     "archive_sha256": "8075375b1a83bc1b919513c0d9f16a13581478109862af35b6f1d8a0a966392b"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomp32.exe",
+   "sha256": "427f9982197d72e95c26daeb403ddf1d70c62d13ce930ce26c443989ecd1f775",
+   "file_version": "0.4.7",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.4.7",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.7",
+     "archive_sha256": "fcd308310135cdc1ae25b45288bcc5201f9cabf5a9e707cfb33b0f99c548de0b"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomp32.exe",
+   "sha256": "ccfcc21c42c44be5d54868a7c49e37a48ebaaa6cebf8460da93dcb1b2debcb15",
+   "file_version": "0.4.6",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.4.6",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.6",
+     "archive_sha256": "8075375b1a83bc1b919513c0d9f16a13581478109862af35b6f1d8a0a966392b"
+    }
+   ]
+  },
+  {
+   "family": "precomp",
+   "filename": "precomp64.exe",
+   "sha256": "163bd93707b38cd9779edea5e50ae7f307c1725bd963be4b5d34226d5a9369b1",
+   "file_version": "0.4.5",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "v0.4.5",
+   "found_in": [
+    {
+     "release": "https://github.com/schnaader/precomp-cpp/releases/tag/v0.4.5",
+     "archive_sha256": "d32d722812176763e787d2492bd281b7a7b8d32589c54bcf337b2bf32c492b69"
+    }
+   ]
+  },
+  {
+   "family": "preflate",
+   "filename": "preflate_dll.dll",
+   "sha256": "13000660bdc95e6448c27891ce7b7158bca0c46391e0ca41140b37a2228abfe2",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "preflate",
+   "filename": "preflate_dll.dll",
+   "sha256": "2e95c667661dff1d2225125c45a9f6733dfb9e2c8dc6e4fecb1f0285f4a18994",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "preflate",
+   "filename": "preflate_dll.dll",
+   "sha256": "5e25912ee1a0b453e2cf9bc021b29b49346ecfdfc7e683cac2e140faf7d57ef6",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "preflate",
+   "filename": "preflate_dll.dll",
+   "sha256": "6c99a6208761456bf8d6a3d803ebb4bd84fb19e2f5e732eb158d08de47e0c2b1",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "reflate",
+   "filename": "hif2raw_dll.dll",
+   "sha256": "90a45a741501873b4bc2024222dbcf5ea4f97b62f95db7ba433a13e43d34ea52",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "reflate",
+   "filename": "hif2raw_dll.dll",
+   "sha256": "949db25933d9ced53e21082cd016d623b8325bd5e614371238c26f6c36f26458",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "reflate",
+   "filename": "hif2raw_dll.dll",
+   "sha256": "bdb4ba49e6bff51fd19cc03fc94e6c5f30452017574a10073fa3fa56af46c3cc",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "reflate",
+   "filename": "raw2hif_dll.dll",
+   "sha256": "269513987303f63551f43d63d2b0972e297c41aa1db63bdef4fe2502e7fc095e",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "reflate",
+   "filename": "raw2hif_dll.dll",
+   "sha256": "591d58fcb6e88faa5d8eb571d2c80a3f07e8affb7f6de48f1617bdc0eb9775e1",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "reflate",
+   "filename": "raw2hif_dll.dll",
+   "sha256": "d0f3cb6945511115b2982857cecff05f55bc947c65e9d93c463d23fb16cf92c1",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "srep",
+   "filename": "srep.exe",
+   "sha256": "0a5c85eb11dc7130c4191b9899a4f06889861f80bfb104fe167d01a52d04c755",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "xdelta3",
+   "filename": "xdelta3_dll.dll",
+   "sha256": "073fb1f3f54f13839b6903b20a8a98461d281d5ed81473898c1fbd1dd1f11b1e",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "xdelta3",
+   "filename": "xdelta3_dll.dll",
+   "sha256": "752b0d1217c80672f5e6e9af62727ab1c7b37a842d6152b4f3455a7788306674",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "cls-xtool.dll",
+   "sha256": "14f79c028c525f2216863bff630f7da1487c5133d218daf83d3d2fc399059a5b",
+   "file_version": "0.7.9_hotfix",
+   "architecture": "x86-64",
+   "product_name": "cls_xtool",
+   "upstream_revision": "079",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "cls-xtool.dll",
+   "sha256": "5d64aa2fc24069ec24b5c9acb42db457792f6fd1d8032dfd4d9dc05087870878",
+   "file_version": "0.7.9",
+   "architecture": "x86-64",
+   "product_name": "cls_xtool",
+   "upstream_revision": "079",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "cls-xtool.dll",
+   "sha256": "936b5a6624901642fc3ce7abc0a54768d177c686a97f49b7fe81f28f0a46efb8",
+   "file_version": "0.7.9_hotfix",
+   "architecture": "x86",
+   "product_name": "cls_xtool",
+   "upstream_revision": "079",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "cls-xtool.dll",
+   "sha256": "ada67bc0d1271c91d6c137abbb8446280d47d24a71b537bd5cd3ef224de36b96",
+   "file_version": "0.7.9",
+   "architecture": "x86",
+   "product_name": "cls_xtool",
+   "upstream_revision": "079",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "12e4ba1e4b7d5e73af1afb81de850cdc1bcb48535077d193c28ea1a90b3d6714",
+   "file_version": "0.6.7",
+   "architecture": "x86-64",
+   "product_name": "xtool",
+   "upstream_revision": "Latest",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "23bdcdec571016e01c08e2e966ba5fa47bbeca4fc88ca48b59e1b7136ee7f69f",
+   "file_version": "0.7.3",
+   "architecture": "x86",
+   "product_name": "xtool",
+   "upstream_revision": "073",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "393b927decd2447d1197a78cc8b60fdc814cf649379cc10d187789b007f8c3f0",
+   "file_version": "0.7.9",
+   "architecture": "x86",
+   "product_name": "xtool",
+   "upstream_revision": "079",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "3e45c1f5c97183166934bdc7ecb5a6f4b48134ea20a76d3318a19e28d6f46b7d",
+   "file_version": "0.7.9_hotfix",
+   "architecture": "x86",
+   "product_name": "xtool",
+   "upstream_revision": "079",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "3f1eb603ab44db5a6f86a55547479436b611000bde6c99ccc8c597e58462a463",
+   "file_version": "0.6.6",
+   "architecture": "x86-64",
+   "product_name": "xtool",
+   "upstream_revision": "Older",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "4e8d72aa273434767dc2ae3190758efe37d42c44c980a1ec76e97de08e4b7aa7",
+   "file_version": "0.7.9_hotfix",
+   "architecture": "x86-64",
+   "product_name": "xtool",
+   "upstream_revision": "079",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "505246d7afea303511e0f6ae2d29f3d1e0397f93e5d14d54f138b1b2b31895e0",
+   "file_version": "0.7.0",
+   "architecture": "x86-64",
+   "product_name": "xtool",
+   "upstream_revision": "070",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "6f985a8a0ffcbefef746a95c8e98c27d293bdde0b0d31fd122648c1513fdac46",
+   "file_version": "0.6.9",
+   "architecture": "x86-64",
+   "product_name": "xtool",
+   "upstream_revision": "069",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "af9d111ffeaec622d70c6a7351e95a0b9eaa58afe3169d5865865e46f9ce460b",
+   "file_version": "0.6.9",
+   "architecture": "x86",
+   "product_name": "xtool",
+   "upstream_revision": "069",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "bdc5371691a0d67860fd676ee136546c4ae93b859b12250dd2fad5df60e108bd",
+   "file_version": "0.7.9",
+   "architecture": "x86-64",
+   "product_name": "xtool",
+   "upstream_revision": "079",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    }
+   ]
+  },
+  {
+   "family": "xtool",
+   "filename": "xtool.exe",
+   "sha256": "f1484cfb27fab82bc4731cf6c630886eca24569e762ab20f6e416b39d767381f",
+   "file_version": "0.7.3",
+   "architecture": "x86-64",
+   "product_name": "xtool",
+   "upstream_revision": "073",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "xtool-ui",
+   "filename": "xtoolui.dll",
+   "sha256": "0a1058b861188117828758160630d35d51d698a48cf6f701569bd978ad77cc1e",
+   "file_version": "0.0.0.0",
+   "architecture": "x86",
+   "product_name": "xtoolui",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    }
+   ]
+  },
+  {
+   "family": "xtool-ui",
+   "filename": "xtoolui.dll",
+   "sha256": "13791d4aeaf8beafa92c30c9afe101a6c40637452d419d403c1b05ec71a8dd80",
+   "file_version": "0.0.0.0",
+   "architecture": "x86",
+   "product_name": "xtoolui",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "xtool-ui",
+   "filename": "xtoolui.dll",
+   "sha256": "1ea9108341a52bf35e155c8dffa34850ec1979561a83c8687b95705b5de0f0b7",
+   "file_version": "0.0.0.0",
+   "architecture": "x86-64",
+   "product_name": "xtoolui",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "xtool-ui",
+   "filename": "xtoolui.dll",
+   "sha256": "44353c210f0224a94229a5864411eac23fd929a4b4035bc9b94d641c4168b168",
+   "file_version": "0.0.0.0",
+   "architecture": "x86-64",
+   "product_name": "xtoolui",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    }
+   ]
+  },
+  {
+   "family": "xtool-ui",
+   "filename": "xtoolui.dll",
+   "sha256": "5281b294000e564915299015677c06e46cc92383c20fffe444cdc0a6f46c8baf",
+   "file_version": "0.0.0.0",
+   "architecture": "x86-64",
+   "product_name": "xtoolui",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    }
+   ]
+  },
+  {
+   "family": "xtool-ui",
+   "filename": "xtoolui.dll",
+   "sha256": "8c1120c20f1de0d365eed4a3760e4e2844029f75f6a8c81cb372a87897d4490d",
+   "file_version": "0.0.0.0",
+   "architecture": "x86",
+   "product_name": "xtoolui",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "xtool-ui",
+   "filename": "xtoolui.dll",
+   "sha256": "95031e329e1570204159c6d26688c42e508f61d3e7e4d2a31aeba9431e2bce9f",
+   "file_version": "0.0.0.0",
+   "architecture": "x86-64",
+   "product_name": "xtoolui",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "ytool",
+   "filename": "ytool-gui.exe",
+   "sha256": "3ed13d4c437ddfe19e55bab7e200d657252cedd32bd3fd1bcfa853aca45f4cac",
+   "file_version": "0.9.9q",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "v0.9.9q",
+   "found_in": [
+    {
+     "release": "https://github.com/YadeWira/ytool/releases/tag/v0.9.9q",
+     "archive_sha256": "40cb1a951636a97ad4c7fc2e8da6a66a7085f4869507095a867aae473c654f67"
+    }
+   ]
+  },
+  {
+   "family": "ytool",
+   "filename": "ytool-gui.exe",
+   "sha256": "9b4c57467dcf3c42d941703fbc7819b29572935b61d8ab5fc9b665b827a304ef",
+   "file_version": "0.9.9q",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": "v0.9.9q",
+   "found_in": [
+    {
+     "release": "https://github.com/YadeWira/ytool/releases/tag/v0.9.9q",
+     "archive_sha256": "e9fb4bbdc234ccaad74fa395392c44934f64d6e9e2d19a047313b0f84921a6d6"
+    }
+   ]
+  },
+  {
+   "family": "ytool",
+   "filename": "ytool.exe",
+   "sha256": "2d7af28d9eeb26aa0c1f71a12413c094be858a1a4c6c4bb21f3cf8c6c2307267",
+   "file_version": "0.9.9q",
+   "architecture": "x86",
+   "product_name": "xtool",
+   "upstream_revision": "v0.9.9q",
+   "found_in": [
+    {
+     "release": "https://github.com/YadeWira/ytool/releases/tag/v0.9.9q",
+     "archive_sha256": "e9fb4bbdc234ccaad74fa395392c44934f64d6e9e2d19a047313b0f84921a6d6"
+    }
+   ]
+  },
+  {
+   "family": "ytool",
+   "filename": "ytool.exe",
+   "sha256": "63e1f69f795cecb0a66ea37ea22b90c1f75362fcb7fdd04af86ac47988338a51",
+   "file_version": "0.9.9q",
+   "architecture": "x86-64",
+   "product_name": "xtool",
+   "upstream_revision": "v0.9.9q",
+   "found_in": [
+    {
+     "release": "https://github.com/YadeWira/ytool/releases/tag/v0.9.9q",
+     "archive_sha256": "40cb1a951636a97ad4c7fc2e8da6a66a7085f4869507095a867aae473c654f67"
+    }
+   ]
+  },
+  {
+   "family": "zlib",
+   "filename": "zlibwapi.dll",
+   "sha256": "09a2fe08fd2646e3c5725e3009b0bc67b64b70a8a891883b8a306cf432670802",
+   "file_version": "1.2.13.0",
+   "architecture": "x86-64",
+   "product_name": "ZLib.DLL",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "zlib",
+   "filename": "zlibwapi.dll",
+   "sha256": "305e4b3cc767bd2c9f7bfd85f7228ad63629f8ebbaf9facec58abd849ecdf23d",
+   "file_version": "1.2.11.0",
+   "architecture": "x86-64",
+   "product_name": "ZLib.DLL",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "zlib",
+   "filename": "zlibwapi.dll",
+   "sha256": "612f178062ce1ae7c0baef235cd1ac4559630f67c07d8a3514a5f0ab6d221438",
+   "file_version": "1.2.11.0",
+   "architecture": "x86-64",
+   "product_name": "ZLib.DLL",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "zlib",
+   "filename": "zlibwapi.dll",
+   "sha256": "826c1a13cbb98029b4c8a927ca3084fd88e828e38ac5f0cd32337f16c1c936d0",
+   "file_version": "1.2.13.0",
+   "architecture": "x86",
+   "product_name": "ZLib.DLL",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    }
+   ]
+  },
+  {
+   "family": "zlib",
+   "filename": "zlibwapi.dll",
+   "sha256": "b0fcd79cf35f4422d79f4baa3dc532afdee6248272f9c39e7b65177caa270f36",
+   "file_version": "1.2.13.0",
+   "architecture": "x86-64",
+   "product_name": "ZLib.DLL",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    }
+   ]
+  },
+  {
+   "family": "zlib",
+   "filename": "zlibwapi.dll",
+   "sha256": "cab8cefdc87ab557305007930c60c1bf2e44699961448412168ddac2e24257b3",
+   "file_version": "1.2.11.0",
+   "architecture": "x86",
+   "product_name": "ZLib.DLL",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  },
+  {
+   "family": "zstd",
+   "filename": "libzstd.dll",
+   "sha256": "2b5c20b608fb3b5c42fe4152b7c9bbc16620f9fea34ae29e5f4d427f4e6660ae",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": "",
+   "found_in": [
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Older",
+     "archive_sha256": "dec75852633c8c75c82a38f047f85995b34027364ade361cbf668947217a81c2"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/Latest",
+     "archive_sha256": "6928d6fdb51b38f6a85531798bd350980b5ccba767275d8320a7af482661864e"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/069",
+     "archive_sha256": "34a90694d835a51b0e93674719ecfdd1510ac8bb3e925daff42ac5c1ea373baf"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/070",
+     "archive_sha256": "506732f57eb3848d579fe02afc47194fb2ef9dab1aa9b9115b1acccfba7c3810"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/073",
+     "archive_sha256": "5100cb59c64c82ca1ea1e008ba8bd42863dc8178f2468176dfd4abd60a394142"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "c146101f0ce1182196267dd99463ba24d3d8b183bc298dc7716c3c3e415f7bbe"
+    },
+    {
+     "release": "https://github.com/Razor12911/xtool/releases/tag/079",
+     "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
+    }
+   ]
+  }
+ ]
+}

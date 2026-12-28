@@ -1,0 +1,14 @@
+diff --git a/crates/farc-core/src/codecs/hdiff.rs b/crates/farc-core/src/codecs/hdiff.rs
+index e9d5247..a1a5eb2 100644
+--- a/crates/farc-core/src/codecs/hdiff.rs
++++ b/crates/farc-core/src/codecs/hdiff.rs
+@@ -579,7 +579,8 @@ pub(crate) mod tests {
+             v >>= 7;
+         }
+         let more = u8::from(!groups.is_empty());
+-        out.push(v as u8 | (tag << (8 - tag_bits)) | (more << (7 - tag_bits)));
++        let tag_prefix = if tag_bits == 0 { 0 } else { tag << (8 - tag_bits) };
++        out.push(v as u8 | tag_prefix | (more << (7 - tag_bits)));
+         while let Some(g) = groups.pop() {
+             out.push(g | (u8::from(!groups.is_empty()) << 7));
+         }

@@ -1,0 +1,294 @@
+{
+ "encoder": "mirror/freearc 71f3ab3, 32-bit build",
+ "license": "CC0-1.0",
+ "fixtures": [
+  {
+   "file": "01-lzma-text.bin",
+   "method": "lzma",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "1905d16ffe36da0f0aded9f78945cbfd9b45b0bb8259a696495ac17bde14268b"
+  },
+  {
+   "file": "02-lzma-json.bin",
+   "method": "lzma:1mb:max:bt4:lc8",
+   "source": "json",
+   "size": 52390,
+   "sha256": "7e5e18d318eaf6138e67472a2be69d8ef7e6fcdfd62314e765d07a1edd3bb345",
+   "encoded_sha256": "eb78367a52f8ffbaf269d9443865ead66bdabca2baac797c80094485517d0f37"
+  },
+  {
+   "file": "03-lzma-records.bin",
+   "method": "lzma:64kb:fast:ht4:lp2:pb0:lc2",
+   "source": "records",
+   "size": 32000,
+   "sha256": "d948eb50ed9e92d2bc8bd21c785ef4ca633c4dae904ac63ae9566cd5f6956bad",
+   "encoded_sha256": "d5981393b1641792443b8c833c0ea00d765fd036f2db7964e49c0512fd1db4d3"
+  },
+  {
+   "file": "04-ppmd-text.bin",
+   "method": "ppmd",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "685680da73eaeeb93bf70b821ecc263a42eb022019ce2a959766f234f20eceb6"
+  },
+  {
+   "file": "05-ppmd-json.bin",
+   "method": "ppmd:16:192mb",
+   "source": "json",
+   "size": 52390,
+   "sha256": "7e5e18d318eaf6138e67472a2be69d8ef7e6fcdfd62314e765d07a1edd3bb345",
+   "encoded_sha256": "1b8baf4d12d688eb359d83ca7517a9246e62085a21a818dea715755668971b6d"
+  },
+  {
+   "file": "06-ppmd-xml.bin",
+   "method": "ppmd:4:1mb:r",
+   "source": "xml",
+   "size": 55595,
+   "sha256": "385de793a081705d5a13edfa61c92d69cbfb01de692605e54cbbf21bb4e22bd6",
+   "encoded_sha256": "4b30547f6fd379cbb87e1f351015bd933ab44fa70fad8b51307cf04533ccd04c"
+  },
+  {
+   "file": "07-ppmd-text.bin",
+   "method": "ppmd:8:8mb:c16kb",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "4d66d294a4bb944a09a90ee5cc9a206a6559b0a0f1e34ca651557dd8eca2b888"
+  },
+  {
+   "file": "08-grzip-text.bin",
+   "method": "grzip",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "1151824941e71f41bc279dc3ec7bb58a03f89395e6d8c97dba93b4b5886b164f"
+  },
+  {
+   "file": "09-grzip-json.bin",
+   "method": "grzip:m1",
+   "source": "json",
+   "size": 52390,
+   "sha256": "7e5e18d318eaf6138e67472a2be69d8ef7e6fcdfd62314e765d07a1edd3bb345",
+   "encoded_sha256": "a1170b33abff5209f5fe243b2b82ec753e706af9c60af9a17918e73f04a2bbb2"
+  },
+  {
+   "file": "10-grzip-xml.bin",
+   "method": "grzip:m2",
+   "source": "xml",
+   "size": 55595,
+   "sha256": "385de793a081705d5a13edfa61c92d69cbfb01de692605e54cbbf21bb4e22bd6",
+   "encoded_sha256": "0d10b6d80b2e4b30d382d815ed93f7ce0b3d801d029d605eec8680c74f1b57e1"
+  },
+  {
+   "file": "11-grzip-records.bin",
+   "method": "grzip:m3",
+   "source": "records",
+   "size": 32000,
+   "sha256": "d948eb50ed9e92d2bc8bd21c785ef4ca633c4dae904ac63ae9566cd5f6956bad",
+   "encoded_sha256": "c03d454e34cad731b220d33a4387bc5de4390b696e81acdabca1d5b9310b8cc6"
+  },
+  {
+   "file": "12-grzip-code.bin",
+   "method": "grzip:m4",
+   "source": "code",
+   "size": 40012,
+   "sha256": "1fab1cb5c95c759ae4b99b171673e60028e7c06db5e8ac828bdd7c9c3eb58f8b",
+   "encoded_sha256": "11cd5bbc62fb11c10e1689f207989f7643baef2e10d525a526639566c581ab48"
+  },
+  {
+   "file": "13-grzip-text.bin",
+   "method": "grzip:64kb:l32:h15",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "1151824941e71f41bc279dc3ec7bb58a03f89395e6d8c97dba93b4b5886b164f"
+  },
+  {
+   "file": "14-lzp-repeats.bin",
+   "method": "lzp",
+   "source": "repeats",
+   "size": 48500,
+   "sha256": "79cae2153cd124913aa8439271040fbf5a603f9b98569e3dd3fd917635e25057",
+   "encoded_sha256": "8f99457a2b85ebfaa52eda43ddd2a12b0c9bba21795f270ed91942cf5f88bbb1"
+  },
+  {
+   "file": "15-lzp-repeats.bin",
+   "method": "lzp:1mb:92%:145:h18:d1mb",
+   "source": "repeats",
+   "size": 48500,
+   "sha256": "79cae2153cd124913aa8439271040fbf5a603f9b98569e3dd3fd917635e25057",
+   "encoded_sha256": "5cec14c70f96f0ac040a22a6dfcf8b6fb62dbe06d7840ce40392f56460db20a7"
+  },
+  {
+   "file": "16-dict-prose.bin",
+   "method": "dict",
+   "source": "prose",
+   "size": 49013,
+   "sha256": "66a549e3bd5a5dd05a0f5e781dde4f63d4a14ae185dd10a8cd2e6b0b7a88e156",
+   "encoded_sha256": "a08835bec8f532f8f8851728e552a68ef345e4ec6ccb0b2bfa3feb1f9e9fbbf3"
+  },
+  {
+   "file": "17-dict-prose.bin",
+   "method": "dict:p",
+   "source": "prose",
+   "size": 49013,
+   "sha256": "66a549e3bd5a5dd05a0f5e781dde4f63d4a14ae185dd10a8cd2e6b0b7a88e156",
+   "encoded_sha256": "a08835bec8f532f8f8851728e552a68ef345e4ec6ccb0b2bfa3feb1f9e9fbbf3"
+  },
+  {
+   "file": "18-dict-xml.bin",
+   "method": "dict:4mb:80%:l100",
+   "source": "xml",
+   "size": 55595,
+   "sha256": "385de793a081705d5a13edfa61c92d69cbfb01de692605e54cbbf21bb4e22bd6",
+   "encoded_sha256": "f7f5cf1ade580274cccded9b6dd1d657993e8c8e16959a36938332a1b8567025"
+  },
+  {
+   "file": "19-tor-text.bin",
+   "method": "tor:1",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "717d30b5a8c9bda9f547345864581282625f7afe22883eb3a80430a6b9c1ae48"
+  },
+  {
+   "file": "20-tor-json.bin",
+   "method": "tor:2",
+   "source": "json",
+   "size": 52390,
+   "sha256": "7e5e18d318eaf6138e67472a2be69d8ef7e6fcdfd62314e765d07a1edd3bb345",
+   "encoded_sha256": "6cfbce1277b81dc60ee215a6fe05021c8fa000a7ad34e5d458326b3b376f7c24"
+  },
+  {
+   "file": "21-tor-xml.bin",
+   "method": "tor:3",
+   "source": "xml",
+   "size": 55595,
+   "sha256": "385de793a081705d5a13edfa61c92d69cbfb01de692605e54cbbf21bb4e22bd6",
+   "encoded_sha256": "efaa2f142ae3a64d10bd1ae60ad3f299c9aa0b750335cc4fae21dd136cd788a7"
+  },
+  {
+   "file": "22-tor-records.bin",
+   "method": "tor:5",
+   "source": "records",
+   "size": 32000,
+   "sha256": "d948eb50ed9e92d2bc8bd21c785ef4ca633c4dae904ac63ae9566cd5f6956bad",
+   "encoded_sha256": "a9a895a74d0c2b2cfd3919e741113a35a04cadd09dc89038d361efa51009533c"
+  },
+  {
+   "file": "23-tor-code.bin",
+   "method": "tor:7",
+   "source": "code",
+   "size": 40012,
+   "sha256": "1fab1cb5c95c759ae4b99b171673e60028e7c06db5e8ac828bdd7c9c3eb58f8b",
+   "encoded_sha256": "dfc153293582eb6fb3bc61427ffdbca39770b7a63ea9ec0ee34929e8bd4091cb"
+  },
+  {
+   "file": "24-tor-text.bin",
+   "method": "tor:11",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "d80d26c512f931a41b14f8e884a0f14176e5451104d14bc4deb0ed4ee52121f6"
+  },
+  {
+   "file": "25-rep-repeats.bin",
+   "method": "rep",
+   "source": "repeats",
+   "size": 48500,
+   "sha256": "79cae2153cd124913aa8439271040fbf5a603f9b98569e3dd3fd917635e25057",
+   "encoded_sha256": "cef6287c5663318f9d8fb78210f39278496d4d488cfeea42d800510085b4f230"
+  },
+  {
+   "file": "26-rep-repeats.bin",
+   "method": "rep:1mb",
+   "source": "repeats",
+   "size": 48500,
+   "sha256": "79cae2153cd124913aa8439271040fbf5a603f9b98569e3dd3fd917635e25057",
+   "encoded_sha256": "76872570ebe3a68ff7fec4475876d31f6e896d3c41f29c1d617f0f3038e33423"
+  },
+  {
+   "file": "27-mm-audio.bin",
+   "method": "mm:2*16",
+   "source": "audio",
+   "size": 36000,
+   "sha256": "fe71f0177fc15066903155c3cbe29b39b4a2358e4cf529c65befbad70fe0d93a",
+   "encoded_sha256": "34b08c09d887e3cc21bbfad985705df4138e403bb0786f7f8ba5e57c96fb7190"
+  },
+  {
+   "file": "28-mm-records.bin",
+   "method": "mm:1*8",
+   "source": "records",
+   "size": 32000,
+   "sha256": "d948eb50ed9e92d2bc8bd21c785ef4ca633c4dae904ac63ae9566cd5f6956bad",
+   "encoded_sha256": "0ceabf7b89700ec77ea4315588aec14af522567faaabdde4992c67f7afa1d710"
+  },
+  {
+   "file": "29-mm-audio.bin",
+   "method": "mm",
+   "source": "audio",
+   "size": 36000,
+   "sha256": "fe71f0177fc15066903155c3cbe29b39b4a2358e4cf529c65befbad70fe0d93a",
+   "encoded_sha256": "34b08c09d887e3cc21bbfad985705df4138e403bb0786f7f8ba5e57c96fb7190"
+  },
+  {
+   "file": "30-exe-code.bin",
+   "method": "exe",
+   "source": "code",
+   "size": 40012,
+   "sha256": "1fab1cb5c95c759ae4b99b171673e60028e7c06db5e8ac828bdd7c9c3eb58f8b",
+   "encoded_sha256": "f6c168b838ca6ad2e6a37b1337f76238fbc6c58b0a55917c36a0a96dc8dcb3b8"
+  },
+  {
+   "file": "31-4x4-text.bin",
+   "method": "4x4:lzma",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "fe6aaa6ac854d7de8fe5994dbcedbb621152f430b208d7bf2a76d815c130ee77"
+  },
+  {
+   "file": "32-4x4-json.bin",
+   "method": "4x4:b32kb:tor:3",
+   "source": "json",
+   "size": 52390,
+   "sha256": "7e5e18d318eaf6138e67472a2be69d8ef7e6fcdfd62314e765d07a1edd3bb345",
+   "encoded_sha256": "9a23809db3bc49cc90c2b498622190a13830e8276bf8fcb85cd91d07c9947698"
+  },
+  {
+   "file": "33-4x4-xml.bin",
+   "method": "4x4:b16kb:ppmd:6:4mb",
+   "source": "xml",
+   "size": 55595,
+   "sha256": "385de793a081705d5a13edfa61c92d69cbfb01de692605e54cbbf21bb4e22bd6",
+   "encoded_sha256": "7d92d2e3cf1a1d5d5f9fe685cf0aeced406a2589a73f1547ca9b88bd0cff8a8f"
+  },
+  {
+   "file": "34-4x4-text.bin",
+   "method": "4x4:t2:b32kb:grzip",
+   "source": "text",
+   "size": 34781,
+   "sha256": "31587bd410462a3a8d0f109c92ddae2e0365810618561c679f5c3eb668ca88b8",
+   "encoded_sha256": "f8e8ae6e413089b07887931d2c1028a55e9517a076e12009679f6fc68e43eee5"
+  },
+  {
+   "file": "35-grzip-random.bin",
+   "method": "grzip",
+   "source": "random",
+   "size": 8192,
+   "sha256": "3d6cd231de6f063294eb18ecaf439566d0a44653d46a971032cb994eeeb86cc5",
+   "encoded_sha256": "0cf30b8fb9bb060b696612d75c9f78f1cdaff718bbb284b47aadd977b7ceb12a"
+  },
+  {
+   "file": "36-lzma-random.bin",
+   "method": "lzma",
+   "source": "random",
+   "size": 8192,
+   "sha256": "3d6cd231de6f063294eb18ecaf439566d0a44653d46a971032cb994eeeb86cc5",
+   "encoded_sha256": "6aab044ee736506035cae0ee828912bab6a4bde3642bfff8d2dead16a02ff2c6"
+  }
+ ]
+}

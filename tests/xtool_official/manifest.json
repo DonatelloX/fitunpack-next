@@ -1,0 +1,144 @@
+{
+ "input": {
+  "file": "input.bin.gz",
+  "sha256": "7a9f5abf7982d6ba1bea410376f537f5a013afe9ca1d01e1c6672814e30ccc20"
+ },
+ "streams": [
+  {
+   "file": "066-reflate.xtl.gz",
+   "xtool": "0.6.6",
+   "identical": [
+    "0.6.7"
+   ],
+   "arguments": "precomp -mreflate -c1mb -t1",
+   "sha256": "7104f7db37e319f611793e5a7f7b133227b5e1db736006e37b9f1f879937eac4"
+  },
+  {
+   "file": "066-preflate.xtl.gz",
+   "xtool": "0.6.6",
+   "identical": [
+    "0.6.7"
+   ],
+   "arguments": "precomp -mpreflate -c1mb -t1",
+   "sha256": "db6dd051d15b001adbb452bbe3997571a2cd603dad2aa942637a082953d9427a"
+  },
+  {
+   "file": "066-mixed.xtl.gz",
+   "xtool": "0.6.6",
+   "identical": [
+    "0.6.7"
+   ],
+   "arguments": "precomp -mzlib+reflate -c1mb -t1",
+   "sha256": "e1d76d4c3ee4715b06fbded29d165e79e1407ce5f42eaf154e5243e57844e94e"
+  },
+  {
+   "file": "066-nested.xtl.gz",
+   "xtool": "0.6.6",
+   "identical": [
+    "0.6.7"
+   ],
+   "arguments": "precomp -mzlib+reflate -d1 -c1mb -t1",
+   "sha256": "1314094cee1d8f1baaaaabba85d8090a9d1388797a922ad6aeb24776fe51e18b"
+  },
+  {
+   "file": "069-reflate.xtl.gz",
+   "xtool": "0.6.9",
+   "identical": [],
+   "arguments": "precomp -mreflate -c1mb -t1",
+   "sha256": "62494212563a32f1cc14ed94e323b8915652b88779257a61efad6ed034a4f82f"
+  },
+  {
+   "file": "069-preflate.xtl.gz",
+   "xtool": "0.6.9",
+   "identical": [],
+   "arguments": "precomp -mpreflate -c1mb -t1",
+   "sha256": "799adac666a8b698ae035bc97437b56d340184f6454d0881ba7d3f8b937b7221"
+  },
+  {
+   "file": "069-mixed.xtl.gz",
+   "xtool": "0.6.9",
+   "identical": [],
+   "arguments": "precomp -mzlib+reflate -c1mb -t1",
+   "sha256": "74361fcaed3d68d48307ea4eb05ef2423d79044b59f7decf26b520a1ebb3000f"
+  },
+  {
+   "file": "069-nested.xtl.gz",
+   "xtool": "0.6.9",
+   "identical": [],
+   "arguments": "precomp -mzlib+reflate -d1 -c1mb -t1",
+   "sha256": "30eb176fc6aa8e1a57960554b25558f040546aee4528c801c4894dd0b6c7ad12"
+  },
+  {
+   "file": "073-reflate.xtl.gz",
+   "xtool": "0.7.3",
+   "identical": [
+    "0.7.0"
+   ],
+   "arguments": "precomp -mreflate -c1mb -t1",
+   "sha256": "74767a5f4000c6531393f803cd8e47e150c0d7c5c61eab0a3bc082bb99ab18b5"
+  },
+  {
+   "file": "073-preflate.xtl.gz",
+   "xtool": "0.7.3",
+   "identical": [
+    "0.7.0"
+   ],
+   "arguments": "precomp -mpreflate -c1mb -t1",
+   "sha256": "bd89cf3f32b641c19a793e33b3213bd6c48d1a101c183b91ce4ed1476339a887"
+  },
+  {
+   "file": "073-mixed.xtl.gz",
+   "xtool": "0.7.3",
+   "identical": [
+    "0.7.0"
+   ],
+   "arguments": "precomp -mzlib+reflate -c1mb -t1",
+   "sha256": "53f3679b98cb6dbdc05d069a7e9459e171081effcde4e45a72d86693b2a3674b"
+  },
+  {
+   "file": "073-nested.xtl.gz",
+   "xtool": "0.7.3",
+   "identical": [
+    "0.7.0"
+   ],
+   "arguments": "precomp -mzlib+reflate -d1 -c1mb -t1",
+   "sha256": "0c7a4a8adaeba2d662939ff584286b3f42451b0d06a4f68116e7a50a81323dc5"
+  },
+  {
+   "file": "079-reflate.xtl.gz",
+   "xtool": "0.7.9",
+   "identical": [
+    "0.7.9 hotfix"
+   ],
+   "arguments": "precomp -mreflate -c1mb -t1",
+   "sha256": "1050b624cc5cad48df375a031d7208dabf99065df8cbb78bb59cbd9662090a2e"
+  },
+  {
+   "file": "079-preflate.xtl.gz",
+   "xtool": "0.7.9",
+   "identical": [
+    "0.7.9 hotfix"
+   ],
+   "arguments": "precomp -mpreflate -c1mb -t1",
+   "sha256": "36feb2f5c6ab7409e7633789052bdedc2e81d655a9a0ea9af00af613aa048f37"
+  },
+  {
+   "file": "079-mixed.xtl.gz",
+   "xtool": "0.7.9",
+   "identical": [
+    "0.7.9 hotfix"
+   ],
+   "arguments": "precomp -mzlib+reflate -c1mb -t1",
+   "sha256": "31445202e1db4cb99b007f06e0ce58e1aca520b2fa18e3e2503146232dba5ee5"
+  },
+  {
+   "file": "079-nested.xtl.gz",
+   "xtool": "0.7.9",
+   "identical": [
+    "0.7.9 hotfix"
+   ],
+   "arguments": "precomp -mzlib+reflate -d1 -c1mb -t1",
+   "sha256": "54163782ef7808a61e4821664d08284c62ff2968a438c564667598ca57660d10"
+  }
+ ]
+}

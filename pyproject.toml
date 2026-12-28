@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fitunpack"
+version = "1.02"
+description = "Verify and unpack FitGirl-style repack folders without running the Windows installer"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+fitunpack = "fitunpack.cli:main"
+pfs0-tool = "pfs0tool.cli:main"
+
+[tool.setuptools]
+packages = ["fitunpack", "fitunpack._native", "pfs0tool"]
+
+[tool.setuptools.package-data]
+"fitunpack._native" = ["*.c", "*.cpp", "*.hpp", "*.json"]
+
+[tool.ruff]
+target-version = "py39"
+extend-exclude = ["rust/vendor", "benchmarks/release", "tests/*_official/make_input.py"]
+
+# Rules that find defects. Layout and import order are left alone.
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "B", "C4", "PIE", "PLE", "RET503", "RUF100", "S602", "S605"]
+ignore = ["C408"]  # dict(...) is used on purpose for keyword-like data

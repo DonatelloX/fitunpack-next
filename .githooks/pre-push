@@ -1,0 +1,19 @@
+#!/bin/sh
+# Check all outgoing commits and test each pushed tip in a clean copy.
+set -eu
+root=$(git rev-parse --show-toplevel)
+commits=$(python3 "$root/tools/check-content.py" --push "$1")
+[ -n "$commits" ] || exit 0
+
+mkdir -p "$HOME/.cache"
+tree="$(mktemp -d "$HOME/.cache/fitunpack-push.XXXXXX")"
+trap 'rm -rf "$tree"' EXIT
+for commit in $commits; do
+    commit=$(git rev-parse "$commit^{commit}")
+    echo "gate: checking $commit" >&2
+    mkdir "$tree/$commit"
+    git archive "$commit" | tar -x -C "$tree/$commit"
+    # Git exports its own variables to hooks; the tests must not see this repository.
+    # shellcheck disable=SC2046  # The list must split into words.
+    (unset $(git rev-parse --local-env-vars); "$tree/$commit/tools/check.sh" --tests </dev/null)
+done

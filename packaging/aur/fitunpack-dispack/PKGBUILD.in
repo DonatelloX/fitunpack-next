@@ -1,0 +1,31 @@
+# TEMPLATE: replace every placeholder and review all licenses before use.
+pkgname=fitunpack-dispack
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='DisPack companion bridge for fitunpack'
+arch=('x86_64')
+url='https://github.com/OWNER/fitunpack'
+license=('SPDX_IDENTIFIER')
+depends=('gcc-libs')
+makedepends=('gcc' 'git')
+source=(
+  "fitunpack-$pkgver.tar.gz::https://github.com/OWNER/fitunpack/archive/refs/tags/v$pkgver.tar.gz"
+  'freearc::git+https://github.com/mirror/freearc.git'
+)
+# The tagged bridge source requires a real checksum. SKIP applies only to the
+# intentionally unpinned VCS source and must not be used for the release archive.
+sha256sums=('REPLACE_WITH_ACTUAL_SHA256_OF_SOURCE_ARCHIVE' 'SKIP')
+
+build() {
+  g++ -std=c++17 -O2 \
+    -I"$srcdir/freearc" \
+    "$srcdir/fitunpack-$pkgver/fitunpack/_native/dispack.cpp" \
+    -o "$srcdir/fitunpack-dispack"
+}
+
+package() {
+  install -Dm755 "$srcdir/fitunpack-dispack" "$pkgdir/usr/bin/fitunpack-dispack"
+  install -Dm644 "$srcdir/fitunpack-$pkgver/LICENSE" \
+    -t "$pkgdir/usr/share/licenses/$pkgname"
+  # Add the reviewed FreeArc component license file(s) before publication.
+}

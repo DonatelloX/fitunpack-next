@@ -1,0 +1,44 @@
+# TEMPLATE: replace every placeholder before use; do not generate .SRCINFO yet.
+pkgname=fitunpack
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Verify and unpack supported repack folders without running the Windows installer'
+arch=('x86_64')
+url='https://github.com/OWNER/fitunpack'
+license=('SPDX_IDENTIFIER')
+depends=(
+  'python'
+  'gcc'
+  'zstd'
+  'innoextract'
+  'SREP_PROVIDER'
+  'HPATCHZ_PROVIDER'
+  'fitunpack-dispack'
+)
+makedepends=('python-build' 'python-installer' 'python-setuptools')
+checkdepends=('python-pytest')
+optdepends=(
+  'icoutils: extract icons for optional Steam shortcuts'
+)
+# Optional --external extraction also needs a reviewed native unarc or arc
+# provider; no package name is asserted by this template.
+source=("$pkgname-$pkgver.tar.gz::https://github.com/OWNER/fitunpack/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('REPLACE_WITH_ACTUAL_SHA256_OF_SOURCE_ARCHIVE')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  python -m pytest tests
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm644 docs/*.md -t "$pkgdir/usr/share/doc/$pkgname/docs"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

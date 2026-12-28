@@ -1,0 +1,11 @@
+#!/bin/sh
+# Check the staged content, not the working tree. Enable with: git config core.hooksPath .githooks
+set -eu
+git diff --cached --check
+tree="$(mktemp -d)"
+trap 'rm -rf "$tree"' EXIT
+git show :tools/check-content.py > "$tree/check-content.py"
+python3 "$tree/check-content.py" --staged
+mkdir "$tree/source"
+git checkout-index --all --prefix="$tree/source/"
+"$tree/source/tools/check.sh"

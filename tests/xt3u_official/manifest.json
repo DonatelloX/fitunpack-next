@@ -1,0 +1,56 @@
+{
+ "files": {
+  "empty.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lz4/fast.bin": "1d67ec8a8f90a186b28b738e39f987c60de8a26ff6adf86342344b082a52a141",
+  "lz4/hc12.bin": "48ed2b508c1a644551133e209a16cc210333b3a5e4a32d7b573051396540be4e",
+  "lz4/hc9.bin": "2f65f43afb8af7ea989c8062ea6ee5b589b33675828612ddbb3284fe7d1037a0",
+  "random.bin": "1d6d9e71c72e3c1ba522eee42eb99f7ad0a1c31d8f6fd55101af8b20f3ede73b",
+  "text/copy.txt": "15b812c2bdd8f83b2f0182768ad1e19ce114b4d56f0a6b49a058ec4a02660962",
+  "text/plain.txt": "15b812c2bdd8f83b2f0182768ad1e19ce114b4d56f0a6b49a058ec4a02660962",
+  "zlib/streams.bin": "d9ca779a741c0272c5e797dee1a29ec6a8f781f5ef51c2e4d1d7882c17fc61b9"
+ },
+ "archives": [
+  {
+   "file": "073-exact-srep.arc.gz",
+   "xtool": "0.7.3",
+   "method": "xt3u+srep:m3f",
+   "arguments": "precomp -mzlib+reflate+lz4hc:l9:s128k -df0 -c1mb -t1",
+   "sha256": "2c0076fa42896bec3a723bf918387a600fe1df720cf40b01252181c80cdd5f29"
+  },
+  {
+   "file": "073-exact.arc.gz",
+   "xtool": "0.7.3",
+   "method": "xt3u",
+   "arguments": "precomp -mzlib+reflate+lz4hc:l9:s128k -df0 -c1mb -t1",
+   "sha256": "a9ef54ffb6cbae4fab4df73ff8f9c2dd261e13c2062134487d4bdad918c07b54"
+  },
+  {
+   "file": "073-lz4hc.arc.gz",
+   "xtool": "0.7.3",
+   "method": "xt3u",
+   "arguments": "precomp -mlz4hc:l12:s128k -c1mb -t1",
+   "sha256": "c51f36e4969055a4fd5e31cdb0e660fa561b77681600d73827439554b0e86d0f"
+  },
+  {
+   "file": "079-lz4hc.arc.gz",
+   "xtool": "0.7.9",
+   "method": "xt3u",
+   "arguments": "precomp -mlz4hc:l12:s128k -c1mb -t1",
+   "sha256": "24efc8f43883f19bc10efe3dc5d898af9f3562380cc93eb1306f9c3962fda000"
+  },
+  {
+   "file": "079-mixed-srep.arc.gz",
+   "xtool": "0.7.9",
+   "method": "xt3u+srep:m3f",
+   "arguments": "precomp -mzlib+reflate+lz4hc:l9:s128k -c1mb -t1",
+   "sha256": "43ffbd5053b98ad7f442a4ba291a342ddc57efbb752d4b0fa455ccde63e292ae"
+  },
+  {
+   "file": "079-mixed.arc.gz",
+   "xtool": "0.7.9",
+   "method": "xt3u",
+   "arguments": "precomp -mzlib+reflate+lz4hc:l9:s128k -c1mb -t1",
+   "sha256": "67af88aeacf83ac93d482c586cb40748f8d63f8771a4aff99e9c5d2754b4ccea"
+  }
+ ]
+}

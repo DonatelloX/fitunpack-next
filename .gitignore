@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Local AUR recipe outputs
+/packaging/aur/*/src/
+/packaging/aur/*/pkg/
+/packaging/aur/*/*.pkg.tar.*
+/packaging/aur/*/*.src.tar.*
+/packaging/aur/*/*.tar.gz
+/packaging/aur/*/*.tar.xz
+/packaging/aur/*/*.tar.zst
+
+# Playwright MCP
+.playwright-mcp/
+
+# Native build artifacts and workers
+native/work/
+.fitunpack-native/
+.fitunpack-state.json
+*.o
+*.a
+*.so
+
+# Native worker binaries
+native/razor
+native/magic2
+native/dispack
+native/zstd_bridge
+native/folder_zstd
+native/magic2-test
+
+# Native third-party source trees (must be cloned separately, not submodules)
+native/freearc-source/
+native/srep-source/
+native/zstd-1.4.0/
+native/hdiffpatch-source/
+native/ytool-source/
+
+# Duplicate project copies (if accidentally created)
+/fitunpack/fitunpack/
+/fitunpack/tests/
+/fitunpack/README.md
+/fitunpack/pyproject.toml
+
+# Real input files (not every .bin, only setup.exe and fg-*.bin)
+setup.exe
+fg-*.bin
+
+# Pinned Rust sources and build output
+/rust/vendor
+/rust/recon/target/
