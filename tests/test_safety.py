@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -195,6 +196,37 @@ def test_verification_result_names_its_cause(tmp_path, capsys, entries, code, ex
     report = capsys.readouterr()
     assert expected in report.out and absent not in report.out
     assert "--skip-verify" not in report.err  # It would not verify anything.
+
+
+@pytest.mark.parametrize("interactive, answer, status", [
+    (True, "yes", 0),
+    (True, "", 1),
+    (True, "interrupt", 130),
+    (False, None, 1),
+])
+def test_extraction_without_checksums_requires_consent(
+    repack, capsys, monkeypatch, interactive, answer, status,  # noqa: F811
+):
+    out = repack.parent / "out"
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: interactive)
+    prompts = []
+
+    def respond(prompt):
+        prompts.append(prompt)
+        if answer == "interrupt":
+            raise KeyboardInterrupt
+        return answer
+
+    monkeypatch.setattr("builtins.input", respond)
+    assert main([str(repack), "--native", "-o", str(out)]) == status
+    assert bool(prompts) == interactive
+    if prompts:
+        assert "Ctrl+C" in prompts[0]
+    assert "CHECKSUM_MANIFEST_MISSING" in capsys.readouterr().out
+    if status == 0:
+        assert (out / "game.dat").is_file()
+    else:
+        assert not out.exists()
 
 
 def test_blocked_archive_without_a_list_does_not_suggest_a_check(tmp_path, capsys):

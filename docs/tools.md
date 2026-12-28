@@ -23,6 +23,18 @@ and is used only with an explicit `--farc`. See the
 [build notes](farc-evaluation.md#validazione-del-commit-upstream) and check the
 result with `fitunpack --doctor`.
 
+[tools/build-farc.sh](../tools/build-farc.sh) builds farc from GitHub (Git, curl and
+Rust 1.85 or newer) into `~/.local/libexec/fitunpack-next/farc-<commit>-local`:
+
+```bash
+tools/build-farc.sh            # the pinned revision
+tools/build-farc.sh main       # or a tag or commit
+```
+
+It does not replace the installed farc. Automatic mode ignores the new build; try
+it with `FITUNPACK_FARC=<path> fitunpack <repack> --farc` and compare the results
+before pinning it.
+
 ## SREP
 
 The native pipeline searches for `srep` on PATH, or uses the executable selected

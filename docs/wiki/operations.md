@@ -38,7 +38,7 @@ emulation.
 | Optional workers, installer reports | `test_recon_worker.py`, `test_recon_integrity.py`, `test_freearc_worker.py`, `test_components.py` |
 | Bundled worker builds | `test_workers.py` |
 | Path safety, work directory, memory limit | `test_safety.py`, `test_work_dir.py` |
-| Pause, cancellation, progress | `test_pause.py`, `test_interrupt.py`, `test_progress.py` |
+| Pause, cancellation, progress | `test_pause.py`, `test_interrupt.py`, `test_progress.py`, `test_terminal.py` |
 | Reconstruction, recompression, cleanup | `test_reconstruct.py`, `test_resource_map.py`, `test_recompress.py`, `test_cleanup.py` |
 | CLI, checksum lists, `--external` | `test_fitunpack.py` |
 | Steam shortcut | `test_steam.py` |

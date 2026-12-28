@@ -59,19 +59,33 @@ class Job:
     subdir: str = ""  # relative to output dir
 
 
+# (setup sha256, archive metadata digest) -> {archive entry: installer path}.
+# FreeArc stores these files without directories; the installer's manifest
+# (app/_Redist/fitgirl.md5) gives the paths. Each entry must be checked against
+# that manifest before it is added.
+OUTPUT_LAYOUTS = {
+    (
+        "9750b0297dc332b068e223a4deccdafed49bb6523ee607a05f71249d6fe4d0e8",
+        "bbf01b39c261bf06d386de9aa42f8dc2d8d657b0abe65a903f07f5f71870b4fc",
+    ): {
+        "Sonic_Superstars.nsp": "data/games/Sonic_Superstars.nsp",
+        "Sonic_Superstars_DLC.nsp": "DLC/Sonic_Superstars_DLC.nsp",
+    },
+    (
+        "6f0906a659af528ef3fb4793ffe7a6a6d0f8d96f33c86c640927840affb507c8",
+        "919b35488f96654a93945808f680c7cbaf1e6b58ed003a95caf95309af5aaaae",
+    ): {
+        "LM2HD.nsp": "data/games/LM2HD.nsp",
+    },
+}
+
+
 def output_layout(setup_id, info):
     """Return installer paths for files stored without directories in FreeArc."""
     from .safety import metadata_digest
 
-    if (
-        setup_id == "9750b0297dc332b068e223a4deccdafed49bb6523ee607a05f71249d6fe4d0e8"
-        and metadata_digest(info) == "bbf01b39c261bf06d386de9aa42f8dc2d8d657b0abe65a903f07f5f71870b4fc"
-    ):
-        return {
-            "Sonic_Superstars.nsp": "data/games/Sonic_Superstars.nsp",
-            "Sonic_Superstars_DLC.nsp": "DLC/Sonic_Superstars_DLC.nsp",
-        }
-    return {}
+    layout = OUTPUT_LAYOUTS.get((setup_id, metadata_digest(info)))
+    return dict(layout) if layout else {}
 
 
 def _natural_key(p: Path):

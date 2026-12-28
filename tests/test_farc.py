@@ -6,11 +6,13 @@ from pathlib import Path
 from struct import pack
 import subprocess
 import zlib
+from contextlib import contextmanager
 from types import SimpleNamespace
 
 import pytest
 
 from fitunpack.arc import ArchiveError, MKW_POLYNOMIAL, SIGNATURE, checksum, inspect_archive
+from fitunpack.progress import Progress
 from fitunpack.cli import main
 from fitunpack.native import extract_farc_archive
 from .test_arc import integer
@@ -32,9 +34,22 @@ def test_resume_publishes_superstars_nsp_at_installer_path(tmp_path, monkeypatch
     extractor = SimpleNamespace(
         work=tmp_path, out=out,
         setup_id="9750b0297dc332b068e223a4deccdafed49bb6523ee607a05f71249d6fe4d0e8",
+        progress=Progress(enabled=False),
     )
+    stages = []
+    real_stage = extractor.progress.stage
+
+    @contextmanager
+    def spy(name, **sizes):
+        with real_stage(name, **sizes) as stage:
+            stages.append(stage)
+            yield stage
+
+    extractor.progress.stage = spy
     job = extract.Job(archive)
     native._Extraction.publish(extractor, job, info, verified, True)
+    # The resume check reports its bytes, so the terminal shows a moving bar.
+    assert [(stage.name, stage.written) for stage in stages] == [("resume CRC", len(b"game"))]
     assert (out / "data/games/Sonic_Superstars.nsp").read_bytes() == b"game"
     assert (verified / "Sonic_Superstars.nsp").read_bytes() == b"game"
     assert not (out / "Sonic_Superstars.nsp").exists()

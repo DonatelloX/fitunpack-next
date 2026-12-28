@@ -16,12 +16,18 @@ from .workspace import publish
 
 
 SETUP = "ad150ee6d0e3124d3155cc6d46d2ed16194bf323582ee48cfdd742e334c80415"
-_ARCHIVE_METADATA = "df6db44ec1bc3109c7416e60bf332f2d6678587f55b51a3dd771f167731e5030"
+# LEGO Horizon Adventures declares the same programs and ships the same Oodle library.
+LEGO_HORIZON_SETUP = "a0e53d6b333c3abe84f38f94178a3948f4ac6e9d1da39ba3f419558428638ed3"
+# setup sha256 -> metadata digest of the archive that uses the profile
+PROFILES = {
+    SETUP: "df6db44ec1bc3109c7416e60bf332f2d6678587f55b51a3dd771f167731e5030",
+    LEGO_HORIZON_SETUP: "d01afdc640977f08ef59cfa7207f3482677893e84ca3937ad5f124dfba2e194d",
+}
 METHODS = frozenset({"doodle9ma", "doodle9ka", "xt3d9a"})
 
 
 def matches(setup_id, info):
-    return setup_id == SETUP and metadata_digest(info) == _ARCHIVE_METADATA
+    return setup_id in PROFILES and metadata_digest(info) == PROFILES[setup_id]
 
 
 def _dedup_table(stream, size):

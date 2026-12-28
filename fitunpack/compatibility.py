@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from . import backends, families, freearc, oo2rec, rtool
+from . import backends, bcm, families, freearc, oo2rec, rtool
 from .arc import ArchiveError
 from .extract import find_tool
 from .native import external_programs, external_xtools, pin, rzwb_helper, rzwb_span
@@ -424,6 +424,8 @@ def native_assessment(method, aliases, helper_dir, helper_error, programs=None):
             return Assessment(Status.MISSING_DEPENDENCY, str(error))
         # Forced with --native only, until a complete real archive has been decoded.
         return Assessment(CODECS[method].validation_level, CODECS[method].unsupported_reason)
+    if bcm.handles(method):
+        return Assessment(Status.SUPPORTED, "bundled BCM 1.25 decoder")
     if freearc.handles(method):
         try:
             freearc.connect()
@@ -667,7 +669,7 @@ def archive_plans(
                 rtool_profile = Assessment(Status.UNSUPPORTED_VERSION, str(error))
             else:
                 rtool_profile = Assessment(
-                    Status.SUPPORTED_WITH_PROFILE, "pinned CrossWorlds Oodle 7 profile",
+                    Status.SUPPORTED_WITH_PROFILE, "pinned RTool Oodle 7 profile",
                 )
         for index, block, stage, method in methods(info):
             name = method.split(":", 1)[0]

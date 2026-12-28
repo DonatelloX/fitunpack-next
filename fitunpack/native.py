@@ -16,7 +16,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from . import backends, families, freearc, oo2rec, rtool
+from . import backends, bcm, families, freearc, oo2rec, rtool
 from .arc import ArchiveError, _crc_table, extract_solid, inspect_archive, verify_file
 from .filters import undelta_file
 from ._native.xtool_restore import restore
@@ -261,9 +261,16 @@ def extract_farc_archive(tool, archive, verified, info, log, *, ram_limit_mb=Non
             command.append("--no-postprocess")
         command.append(str(archive))
         log("  $ " + " ".join(command))
+        messages = Path(temp) / "farc.log"
         try:
-            subprocess.run(command, cwd=temp, env=env, check=True)
+            # Written to the terminal, the messages would break the live progress line.
+            with messages.open("wb") as stream:
+                subprocess.run(
+                    command, cwd=temp, env=env, check=True, stdout=stream, stderr=subprocess.STDOUT
+                )
         except subprocess.CalledProcessError as error:
+            for line in _tail(messages):
+                log("  | " + line)
             raise ArchiveError(f"{archive.name}: farc failed (exit {error.returncode})") from error
         expected = {}
         for block in info.blocks:
@@ -460,14 +467,14 @@ class _Extraction:
                 staged = Path(directory) / "helpers"
                 command = [self.tool, "--output-dir", staged]
                 names = ["arc.ini", "cls-magic2_x64.exe", "rz-1.03.7-stdio.exe"]
-                if self.setup_id == rtool.SETUP:
+                if self.setup_id in rtool.PROFILES:
                     names.append(oo2rec.LIBRARY_NAME)
                 for name in names:
                     command += ["--include", "tmp/" + name]
-                run(command + [self.setup], self.log)
+                run(command + [self.setup], self.log, output=Path(directory) / "innoextract.log")
                 staged.mkdir(exist_ok=True)
                 staged.rename(self.helpers)
-        if self.setup_id == rtool.SETUP:
+        if self.setup_id in rtool.PROFILES:
             library = self.helpers / "tmp" / oo2rec.LIBRARY_NAME
             if not library.is_file() and self.tool:
                 with TemporaryDirectory(prefix="helper-stage-", dir=self.work) as directory:
@@ -706,6 +713,11 @@ class _Extraction:
                     unvalidated=True, **({"size": expected} if expected else {"maximum": limit}),
                 )
             log(f"  fitunpack-recon xtool: SHA-256 {report['sha256']}")
+        elif bcm.handles(method):
+            limit = expected or max(512 << 20, decoded_size(info) * 4)
+            command = [worker("bcm", log), current, offset, length, target, limit]
+            with monitored():
+                run(command, log, timeout=14400, output=decoder_log)
         elif freearc.handles(method):
             limit = expected or max(512 << 20, decoded_size(info) * 4)
             with monitored():
@@ -806,40 +818,46 @@ class _Extraction:
 
         def intact(path, relative):
             entry = records.get(relative.as_posix())
-            return entry and verify_file(path, entry, info.polynomial, crc_update=native_checksum())
+            return entry and verify_file(
+                path, entry, info.polynomial, crc_update=native_checksum(), on_bytes=stage.advance
+            )
 
-        for path in sorted(verified.rglob("*")):
-            relative = path.relative_to(verified)
-            redirected = layout.get(relative.as_posix())
-            target = (self.out / redirected) if redirected else (destination / relative)
-            if any(parent.is_symlink() for parent in (target, *target.parents)):
-                raise ArchiveError(f"refusing symlink output: {target}")
-            if path.is_dir():
-                target.mkdir(parents=True, exist_ok=True)
-                continue
-            if target.exists():
-                if not target.is_file():
-                    raise ArchiveError(f"refusing to overwrite existing file: {target}")
-                if os.path.samefile(path, target):
-                    # Both names share their bytes, so compare with the archive CRC.
-                    if resumed and not intact(path, relative):
-                        raise ArchiveError(
-                            f"{target} changed after extraction; move it away and rerun with --no-resume"
-                        )
+        # A resumed run rereads every file, which takes minutes for a large game.
+        name = "resume CRC" if resumed else "publish"
+        size = sum(entry.size for entry in records.values())
+        with self.progress.stage(name, output_size=size) as stage:
+            for path in sorted(verified.rglob("*")):
+                relative = path.relative_to(verified)
+                redirected = layout.get(relative.as_posix())
+                target = (self.out / redirected) if redirected else (destination / relative)
+                if any(parent.is_symlink() for parent in (target, *target.parents)):
+                    raise ArchiveError(f"refusing symlink output: {target}")
+                if path.is_dir():
+                    target.mkdir(parents=True, exist_ok=True)
                     continue
-                if path.stat().st_size != target.stat().st_size or not same_content(path, target):
-                    from .postprocess import existing_x2n_output
-
-                    final = target.relative_to(self.out).as_posix()
-                    if existing_x2n_output(self.out, final, self.setup, self.tool) and (
-                        not resumed or intact(path, relative)
-                    ):
+                if target.exists():
+                    if not target.is_file():
+                        raise ArchiveError(f"refusing to overwrite existing file: {target}")
+                    if os.path.samefile(path, target):
+                        # Both names share their bytes, so compare with the archive CRC.
+                        if resumed and not intact(path, relative):
+                            raise ArchiveError(
+                                f"{target} changed after extraction; move it away and rerun with --no-resume"
+                            )
                         continue
-                    raise ArchiveError(f"refusing to overwrite existing file: {target}")
-                if links:
-                    share(path, target)
-                continue
-            if resumed and not intact(path, relative):
-                raise ArchiveError(f"resume data for {relative} changed; rerun with --no-resume")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            publish(path, target, lambda copy: intact(copy, relative))  # noqa: B023 - called at once
+                    if path.stat().st_size != target.stat().st_size or not same_content(path, target):
+                        from .postprocess import existing_x2n_output
+
+                        final = target.relative_to(self.out).as_posix()
+                        if existing_x2n_output(self.out, final, self.setup, self.tool) and (
+                            not resumed or intact(path, relative)
+                        ):
+                            continue
+                        raise ArchiveError(f"refusing to overwrite existing file: {target}")
+                    if links:
+                        share(path, target)
+                    continue
+                if resumed and not intact(path, relative):
+                    raise ArchiveError(f"resume data for {relative} changed; rerun with --no-resume")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                publish(path, target, lambda copy: intact(copy, relative))  # noqa: B023 - called at once

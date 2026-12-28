@@ -39,6 +39,25 @@ copy that is read back when links are unavailable.
   CRC. Comparing the two names would compare a file to itself.
 - The output may not contain a source file, and archive entries may not use names that
   start with `.fitunpack`. [safety.py](../../fitunpack/safety.py) enforces both.
+- `publish` runs as a progress stage. A resumed job rereads every file to check its
+  CRC (`resume CRC`), which takes minutes for a large game, so keep it visible.
+
+### Installer path layout
+
+Some FreeArc archives store files without directories, and the installer places
+them. `OUTPUT_LAYOUTS` in [extract.py](../../fitunpack/extract.py) maps
+(setup SHA-256, `metadata_digest` of the archive) to installer paths. It applies to
+farc and the native pipeline, not to `--external`.
+
+- Symptom: all file CRCs pass, then the final check reports a file missing while the
+  same file sits at the top of the output.
+- Before adding an entry, check that `app/_Redist/fitgirl.md5` names the path and
+  that the MD5 of the misplaced file matches it. Add a test to
+  `tests/test_output_layout.py`.
+- `publish`, the space estimate and cleanup read the table. New code that derives an
+  output path from `job.subdir` must read it too.
+- A rerun publishes the redirected path from resume data. The copy at the old path
+  stays as an extra file.
 
 ## Disk and memory
 
@@ -61,6 +80,11 @@ copy that is read back when links are unavailable.
 [progress.py](../../fitunpack/progress.py) samples child processes through
 `/proc/<pid>/io`. A stage stays at or below 99% until it ends. The percentage uses the
 output size when known and otherwise the input read.
+
+[terminal.py](../../fitunpack/terminal.py) adds colors and icons on a terminal and
+shortens the displayed commands. Print plain messages elsewhere: pipes and log files
+receive them unchanged. `NO_COLOR` or `TERM=dumb` restores plain text on a terminal.
+The output of farc and of the helper extraction is shown only when they fail.
 
 ## Pause and cancellation
 

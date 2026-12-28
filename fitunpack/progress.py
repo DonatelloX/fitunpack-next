@@ -15,6 +15,8 @@ import sys
 import threading
 from time import monotonic
 
+from .terminal import columns, progress_line
+
 TTY_INTERVAL = 0.5
 LOG_INTERVAL = 30.0
 WINDOW_SECONDS = 10.0
@@ -107,6 +109,7 @@ class Progress:
         self.interval = interval or (TTY_INTERVAL if self.live else LOG_INTERVAL)
         self._lock = threading.RLock()
         self._drawn = False
+        self._tick = 0
         self.archive = ""
         self.total = self.finished = 0
         self._archive_size = 0
@@ -139,11 +142,28 @@ class Progress:
             parts[0] = f"stage {self._step + 1}/{self._steps} " + parts[0]
         if self.archive:
             parts.insert(0, self.archive)
-        if self.total:
-            share = min((self._step + (stage.fraction or 0)) / self._steps, 1) if self._steps else 0
-            overall = (self.finished + self._archive_size * share) / self.total
-            parts.append(f"overall {min(overall, 1) * 100:.1f}%")
+        overall = self.overall(stage)
+        if overall is not None:
+            parts.append(f"overall {overall * 100:.1f}%")
         return " | ".join(parts)
+
+    def overall(self, stage):
+        """Completion of the whole run in 0..1, or None without a plan."""
+        if not self.total:
+            return None
+        share = min((self._step + (stage.fraction or 0)) / self._steps, 1) if self._steps else 0
+        return min((self.finished + self._archive_size * share) / self.total, 1)
+
+    def _live_line(self, stage):
+        width = columns(self.stream)
+        if not getattr(self.stream, "decorated", False):
+            return self.render(stage)[:width - 1]
+        self._tick += 1
+        return progress_line(
+            width, self._tick, archive=self.archive, step=self._step + 1, steps=self._steps,
+            name=stage.name, fraction=stage.fraction, rate=stage.throughput / (1 << 20),
+            overall=self.overall(stage),
+        )
 
     def _clear(self):
         if self._drawn:
@@ -153,14 +173,13 @@ class Progress:
 
     def _show(self, stage):
         stage.sample()
-        line = self.render(stage)
         with self._lock:
             if self.live:
-                self.stream.write("\r\x1b[K" + line[:_columns(self.stream) - 1])
+                self.stream.write("\r\x1b[K" + self._live_line(stage))
                 self.stream.flush()
                 self._drawn = True
             else:
-                self._log("  progress: " + line)
+                self._log("  progress: " + self.render(stage))
 
     @contextmanager
     def stage(self, name, *, input_size=0, output_size=0, children=False):
@@ -184,10 +203,3 @@ class Progress:
                 self._clear()
         if self._steps:
             self._step += 1
-
-
-def _columns(stream):
-    try:
-        return os.get_terminal_size(stream.fileno()).columns or 80
-    except (OSError, ValueError):
-        return 80

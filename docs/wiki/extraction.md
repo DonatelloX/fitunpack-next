@@ -11,13 +11,15 @@
 - The choice is made before any payload is decoded. If the chosen backend fails, the
   archive stops; no other decoder is tried.
 - Methods are declared in compression order and applied in reverse.
-- `--native`, `--farc` and `--external` force one backend for every archive.
+- `--native`, `--farc` and `--external` force one backend for every archive. `--auto`
+  uses only the pinned farc build; `--farc` also accepts other builds.
 - Archives that provide helpers are processed before the archives that need them.
 
 | Methods | `--auto` | Forced only |
 | --- | --- | --- |
 | `storing`, `delta`, `srep`, `dispack070`, `magic2`, `rzs`, `rzwb` | farc or native | |
 | `4x4:b128mb:rzw` (exact string) | farc | |
+| `4x4:bNmb:bcm` | native, bundled BCM 1.25 decoder ([bcm.cpp](../../fitunpack/_native/bcm.cpp), MIT) | |
 | `xt4mkw1` to `xt4mkw5` | native, pinned MKW installer only | |
 | `precomp`, `pref` | | native with `fitunpack-recon`, or farc |
 | `lzma`, `tor`, `rep`, `mm`, `exe` | | native with `fitunpack-freearc`, or farc |
@@ -25,6 +27,10 @@
 | `ppmd`, `xt` | | farc |
 | `xt2*`, `xt3*`, `xtl*`, `xtool*` | farc with an XTool declaration in `arc.ini` and payload validation during extraction | native with `fitunpack-recon`, or farc for archives without that declaration |
 | `ktsr` | Rejected | Rejected |
+
+LEGO Horizon Adventures uses the same profile for its `fg-01.bin`
+(`rtool.PROFILES`); that archive has not been decoded completely yet. Its
+`fg-04.bin` passed all four FreeArc CRCs with the BCM decoder.
 
 For the pinned CrossWorlds archive, the planner selects the native Oodle 7
 profile for `doodle9ma+doodle9ka+xt3d9a`. With `--farc`, the native profile

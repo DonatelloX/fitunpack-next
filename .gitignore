@@ -56,3 +56,9 @@ fg-*.bin
 # Pinned Rust sources and build output
 /rust/vendor
 /rust/recon/target/
+
+# Extraction output accidentally written inside the repository (WSL /mnt mirror)
+/mnt/
+
+# Local packages kept next to the checkout
+*.deb

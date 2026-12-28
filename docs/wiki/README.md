@@ -13,6 +13,7 @@ reports hold the evidence.
 | Change backend selection, a codec, the preflight or the installer reports | [Extraction and codec routing](extraction.md) |
 | Run an authorized Linux decoder or compare it with a Windows original | [Local stage decoders](stage-decoders.md) |
 | Change resume data, publication, disk use, memory or pause | [Runtime and resume](runtime.md) |
+| Fix a file extracted to the wrong folder | [Installer path layout](runtime.md#installer-path-layout) |
 | Change reconstruction, the final MD5 check or cleanup | [Final output](postprocessing.md) |
 | Run the tests, build a release or roll back | [Validation and release](operations.md) |
 

@@ -392,7 +392,7 @@ def extract_solid(
         stream.close()
 
 
-def verify_file(path: Path, entry, polynomial: int, *, crc_update=checksum) -> bool:
+def verify_file(path: Path, entry, polynomial: int, *, crc_update=checksum, on_bytes=None) -> bool:
     """Check one extracted file against its archive record."""
     if path.stat().st_size != entry.size:
         return False
@@ -400,4 +400,6 @@ def verify_file(path: Path, entry, polynomial: int, *, crc_update=checksum) -> b
     with path.open("rb") as stream:
         while data := stream.read(4 << 20):
             crc = crc_update(data, polynomial, crc)
+            if on_bytes:
+                on_bytes(len(data))
     return crc == entry.crc

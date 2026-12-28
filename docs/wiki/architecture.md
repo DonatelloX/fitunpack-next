@@ -31,6 +31,7 @@ options leave this sequence early or enter it late.
 | Installer reports | `components.py`, `pe.py`, `_native/components.json` |
 | Locks, publication, path safety | `workspace.py`, `safety.py` |
 | Space, memory, progress, time limits, pause | `space.py`, `resources.py`, `progress.py`, `process.py`, `pause.py` |
+| Colors and icons on a terminal | `terminal.py` |
 | Final output | `postprocess.py`, `reconstruct.py`, `folder_frames.py`, `resource_map.py`, `recompress.py` |
 | Cleanup | `cleanup.py` |
 | Export and Steam | `pfs0_export.py`, `steam.py` |

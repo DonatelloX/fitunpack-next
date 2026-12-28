@@ -12,6 +12,7 @@ from pathlib import Path
 import stat
 
 from .arc import ArchiveError
+from .extract import output_layout
 from .native import archive_identity, cleaned_archives
 from .postprocess import reconstruction_inputs
 from .space import GIB
@@ -105,7 +106,7 @@ def plan_cleanup(out, jobs, infos, setup_id, manifest, work_dir=None):
             if not entry.is_directory
         }
         consumed = reconstruction_inputs(setup_id, records)
-        folders[archive_identity(job, setup_id)] = job, records, consumed
+        folders[archive_identity(job, setup_id)] = job, records, consumed, output_layout(setup_id, info)
         for name in consumed:
             inputs[out / job.subdir / name] = records[name]
 
@@ -123,8 +124,11 @@ def plan_cleanup(out, jobs, infos, setup_id, manifest, work_dir=None):
         if path.is_symlink() or not path.is_dir():
             kept.append((path, "not created by this version"))
         elif name in folders:
-            job, records, consumed = folders[name]
-            unpublished = _unpublished(path / "verified", out / job.subdir, records, consumed)
+            job, records, consumed, layout = folders[name]
+            redirected = {entry: out / target for entry, target in layout.items()}
+            unpublished = _unpublished(
+                path / "verified", out / job.subdir, records, consumed, redirected
+            )
             if unpublished:
                 kept.append((path, f"no published copy of {unpublished}"))
                 continue
@@ -157,7 +161,7 @@ def plan_cleanup(out, jobs, infos, setup_id, manifest, work_dir=None):
     return Plan(out, tuple(items), tuple(kept), tuple(folders), work)
 
 
-def _unpublished(verified, destination, records, consumed):
+def _unpublished(verified, destination, records, consumed, redirected):
     """Name a verified file whose published copy is missing or has another size."""
     for path in sorted(verified.rglob("*")) if verified.is_dir() else ():
         if path.is_dir() and not path.is_symlink():
@@ -165,7 +169,7 @@ def _unpublished(verified, destination, records, consumed):
         name = path.relative_to(verified).as_posix()
         if name in consumed:
             continue
-        target = destination / name
+        target = redirected.get(name, destination / name)
         if (
             name not in records or target.is_symlink() or not target.is_file()
             or target.stat().st_size != records[name]

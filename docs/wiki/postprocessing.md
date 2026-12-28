@@ -43,7 +43,8 @@ Intermediates stay unless `--cleanup` is given. `--cleanup-dry-run` lists them.
   interrupted runs, installer helpers, the Yaz0 cache, and the files returned by
   `reconstruction_inputs` that match the archive path and size.
 - Manifest entries, symlinks, replaced files and unknown folders are kept and listed.
-  A resume folder stays if any of its files has no published copy.
+  A resume folder stays if any of its files has no published copy, at
+  `OUTPUT_LAYOUTS` paths where one applies ([layout](runtime.md#installer-path-layout)).
 - `cleanup.json` is written first. A later run checks the final output before it
   decides to extract again.
 
@@ -124,6 +125,7 @@ three NCAs, including the content metadata NCA. The installer check passed all
 258 MD5 entries, followed by `STRUCTURAL_INTEGRITY_VERIFIED` and
 `PAYLOAD_INTEGRITY_VERIFIED` for the NSP. These checks cover container
 structure and equality with the source payloads.
+
 
 ## World of Goo 2 resource patch
 

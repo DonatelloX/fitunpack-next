@@ -20,6 +20,7 @@ from .resources import report_scope
 from .scan import scan
 from .space import Estimate, SpaceError, estimate_space, estimate_work_dir, same_filesystem
 from .safety import output_conflict, source_files
+from .terminal import decorated
 from .verify import Integrity, previous, unverified, verify
 from .workspace import check_work_root, work_folder
 
@@ -246,7 +247,13 @@ class Terminated(KeyboardInterrupt):
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the CLI and turn an interruption into a clean, resumable exit."""
+    """Run the CLI with colors and icons on a terminal and plain text elsewhere."""
+    with decorated():
+        return _guarded(argv)
+
+
+def _guarded(argv):
+    """Turn an interruption into a clean, resumable exit."""
 
     def terminate(signum, _frame):
         raise Terminated(signum)
@@ -531,12 +538,24 @@ def _main(argv: list[str] | None = None) -> int:
             return EXIT_EXTRACT
 
     # --- integrity ---
-    if not args.skip_verify:
-        if not repack.checksum_files:
-            print(unverified(False, ""))
-            hint = "" if args.verify_only else "; pass --skip-verify to extract anyway"
-            print(f"error: no checksum list found{hint}", file=sys.stderr)
+    if args.skip_verify:
+        print(unverified(repack.checksum_files, "disabled by --skip-verify"))
+    elif not repack.checksum_files:
+        print(unverified(False, ""), flush=True)
+        if args.verify_only:
+            print("error: no checksum list found", file=sys.stderr)
             return EXIT_VERIFY
+        if not sys.stdin.isatty():
+            print("error: no checksum list found; pass --skip-verify to continue", file=sys.stderr)
+            return EXIT_VERIFY
+        print("warning: no checksum list found", file=sys.stderr)
+        try:
+            answer = input("Continue without archive checksum verification? [y/N, Ctrl+C to cancel] ")
+        except EOFError:
+            return EXIT_VERIFY
+        if answer.strip().lower() not in ("y", "yes"):
+            return EXIT_VERIFY
+    else:
         names = {j.archive.name for j in jobs}
         print("verifying archives...")
         results = verify(
@@ -575,8 +594,6 @@ def _main(argv: list[str] | None = None) -> int:
             )
         elif len(cached) < len(names):
             print(f"{Integrity.VERIFIED} {len(names) - len(cached)} archive checksum checks")
-    else:
-        print(unverified(repack.checksum_files, "disabled by --skip-verify"))
     if args.verify_only:
         return EXIT_OK
     if args.inspect_archives:

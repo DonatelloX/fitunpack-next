@@ -9,6 +9,13 @@ By default, fitunpack selects a verified decoder for each archive: the pinned
 farc build or the built-in native pipeline. `--native`, `--farc` and
 `--external` force one decoder.
 
+## Quick start
+
+```bash
+fitunpack /path/to/repack --verify-only   # check the archive checksums, extract nothing
+fitunpack /path/to/repack                 # verify, then extract (rerun the same command to resume)
+```
+
 ## Requirements
 
 - Linux and Python 3.9 or newer
@@ -41,8 +48,8 @@ stage:
 `farc`, `srep`, `hpatchz`, and `fitunpack-dispack` are not installed by pipx.
 Install them separately as described in [External tools](docs/tools.md).
 Automatic mode accepts only one pinned farc build. Other tool versions are not
-pinned, except for the MKW reconstruction worker; use packages suitable for your distribution and
-review their licenses.
+pinned, except for the MKW reconstruction worker. Use packages suitable for your
+distribution and review their licenses.
 
 ### Install common dependencies
 
@@ -110,50 +117,64 @@ fitunpack /path/to/repack
 
 Output defaults to `/mnt/d/Games/<Game Name>`, a path meant for WSL2. On other
 Linux systems, set your own. Standalone archives without an installer use
-archive-named subdirectories. Set a path for one run with `-o`, or set `output_dir` in `~/.config/fitunpack/config.ini`:
+archive-named subdirectories. Set a path for one run with `-o`, or set
+`output_dir` in `~/.config/fitunpack/config.ini`:
 
 ```bash
 fitunpack /path/to/repack -o /mnt/games/example
 ```
 
-Useful options include:
+Everyday options (`fitunpack --help` lists all of them):
 
-- `--select PATTERN` to include matching optional or selective archives; repeat
-  it or use `--select all`
-- `--no-resume` to ignore saved extraction progress
-- `--list` to show the planned archives and destinations without extracting
-- `--inspect-archives` to inspect supported archive metadata without decoding
-  payloads
-- `--auto` to select an archive backend from the pinned farc and native profiles
-  (the default)
-- `--native` to force the built-in pipeline for every archive
-- `--cleanup` to delete intermediates once the installer manifest is verified
-- `--cleanup-dry-run` to list those files and the recoverable space, deleting nothing
-- `--keep-intermediate` to keep every decoded stage file
-- `--no-progress` to hide the stage, percentage and throughput
-- `--check-compatibility` to list every blocking method and report codec and post-processing readiness for
-  the chosen backend. See the [validation matrix](docs/next-validation.md).
-- `--verify-final` to audit the installer MD5 manifest and distinguish missing,
-  corrupt, intermediate and extra files
-- `--postprocess-only` to resume supported reconstruction from extracted files.
-  See the [Odyssey case](docs/odyssey-postprocess.md).
-- `--work-dir DIR` to keep resume data and scratch outside the output, for example
-  on ext4. `work_dir` in the configuration file does the same
-- `--ram-limit-mb MIB` to limit the memory of fitunpack and all its workers. It
-  needs cgroup v2 and a systemd user session
-- `--threads N` to set the hashing threads (default 4) and, when given, the farc
-  worker threads
-- `--skip-verify` to extract without checking the supplied archive checksums
-- `--final-manifest FILE` to choose the installer manifest used by `--verify-final`
-- `--export-nsp` to pack selected output files unchanged into a PFS0/NSP container.
-  The separate [`pfs0-tool`](docs/pfs0-tool.md) command creates, verifies and
-  extracts such containers on its own
-- `--farc-ram-limit-mb MIB` to set the SREP history budget in farc
-- `--interactive-pause` to stop and resume the operation and its workers with **P** in a Linux terminal
-- `--farc` to use an installed Rust `farc` while keeping fitunpack archive
-  verification and archive-level resume. See [the farc evaluation](docs/farc-evaluation.md).
-- `--external` to use an installed `unarc` or `arc` instead of the native
-  pipeline
+| Option | What it does |
+| --- | --- |
+| `--select PATTERN` | Include matching optional or selective archives; repeat it or use `--select all` |
+| `--list` | Show the planned archives and destinations without extracting |
+| `--verify-final` | Audit the installer MD5 manifest: missing, corrupt, intermediate and extra files |
+| `--cleanup` | Delete intermediates once the installer manifest is verified |
+| `--cleanup-dry-run` | List those files and the recoverable space, deleting nothing |
+| `--work-dir DIR` | Keep resume data and scratch outside the output, for example on ext4 (`work_dir` in the configuration) |
+| `--skip-verify` | Extract without checking the supplied archive checksums (see below) |
+| `--export-nsp` | Pack selected output files unchanged into a PFS0/NSP container; [`pfs0-tool`](docs/pfs0-tool.md) handles such containers on its own |
+
+Without a checksum list, extraction asks for confirmation in a terminal (press
+Enter to decline, Ctrl+C to cancel) and needs `--skip-verify` for unattended runs.
+`--skip-verify` also bypasses that prompt.
+
+### Advanced options
+
+The default, automatic mode, picks a verified decoder for each archive. You
+normally do not need the decoder options.
+
+| Option | What it does |
+| --- | --- |
+| `--native` | Force the built-in pipeline for every archive |
+| `--farc` | Force `farc` for every archive, also builds other than the pinned one (automatic mode uses only the pinned build). Pinned CrossWorlds archives still use their native profile. See [the farc evaluation](docs/farc-evaluation.md) |
+| `--external` | Use an installed `unarc` or `arc` instead of the built-in decoders |
+| `--threads N` | Hashing threads (default 4) and, when given, farc worker threads |
+| `--ram-limit-mb MIB` | Limit the memory of fitunpack and all its workers; needs cgroup v2 and a systemd user session |
+| `--farc-ram-limit-mb MIB` | SREP history budget in farc |
+
+Diagnosis and recovery:
+
+| Option | What it does |
+| --- | --- |
+| `--check-compatibility` | List every blocking method and report codec and post-processing readiness; see the [validation matrix](docs/next-validation.md) |
+| `--inspect-archives` | Inspect supported archive metadata without decoding payloads |
+| `--no-resume` | Ignore saved extraction progress |
+| `--keep-intermediate` | Keep every decoded stage file |
+| `--postprocess-only` | Resume supported reconstruction from extracted files; see the [Odyssey case](docs/odyssey-postprocess.md) |
+| `--final-manifest FILE` | Choose the installer manifest used by `--verify-final` |
+
+Terminal output: `--interactive-pause` pauses and resumes the run and its workers
+with **P** (Linux terminal), `--no-progress` hides the progress line, and
+`NO_COLOR=1` turns off colors and icons.
+
+Some installers store files without directories and place them during setup.
+fitunpack restores those paths only for installers it knows (currently Sonic
+Superstars and Luigi's Mansion 2 HD, with the built-in decoders, not
+`--external`). Elsewhere such a file stays at the top of the output and
+`--verify-final` reports it as missing.
 
 Run the same extraction command again to resume. Native intermediate state is
 kept in `<output>/.fitunpack-native`, or under `--work-dir`; external extraction records completed
@@ -163,10 +184,26 @@ archives in `.fitunpack-state.json`.
 and available codec registrations. Archive readiness also depends on the
 verified binary profile and installer inputs.
 
-## Developer wiki
+## Documentation
 
-The [agent wiki](docs/wiki/README.md) indexes implementation, compatibility,
-testing and release procedures.
+- [External tools](docs/tools.md): where to get each helper and how to pin it
+- [Validation matrix](docs/next-validation.md): what is verified, per codec and profile
+- [Native decoder evidence](docs/native-decoder.md): the technical basis and verified scope
+- [PFS0 tool](docs/pfs0-tool.md) and [farc evaluation](docs/farc-evaluation.md)
+- [Odyssey post-processing](docs/odyssey-postprocess.md)
+- [Agent wiki](docs/wiki/README.md): implementation, compatibility, testing and release procedures
+
+## Development
+
+Run the test suite before changing extraction, verification or reconstruction:
+
+```bash
+git config core.hooksPath .githooks   # once per clone; the hooks check commits and test pushes
+FITUNPACK_TEST_FARC="$HOME/.local/bin/farc" python3 -m pytest -q
+```
+
+Without an installed test binary, the farc integration cases are skipped.
+Do not bypass the hooks with `--no-verify`.
 
 ## Optional Steam shortcut
 

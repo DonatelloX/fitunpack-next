@@ -16,6 +16,7 @@ from .arc import ArchiveError
 _COMMANDS = {
     "yaz0_level1": ["g++", "-std=c++17", "-O3", "-Wall", "-Wextra", "{source}", "-o", "{output}"],
     "oodle7": ["g++", "-std=c++17", "-O2", "-maccumulate-outgoing-args", "-pthread", "{source}", "-o", "{output}"],
+    "bcm": ["g++", "-std=c++17", "-O3", "-Wall", "-Wextra", "{source}", "-o", "{output}"],
     "crc": ["g++", "-O3", "-shared", "-fPIC", "{source}", "-o", "{output}"],
     "razor": [
         "g++",
