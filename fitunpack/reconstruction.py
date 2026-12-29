@@ -131,6 +131,16 @@ class Worker:
             "--max-size", maximum, "--timeout", timeout, timeout=timeout + 60,
         )
 
+    def restore_xt09_profile(self, source, target, *, offset, length, size):
+        from . import xt09
+
+        if xt09.COMMAND not in self.capabilities.get("commands", ()):
+            raise WorkerError("fitunpack-recon has no XTool 0.9 profile command")
+        return self._call(
+            xt09.COMMAND, source, target, *_span(offset, length),
+            "--size", size, "--sha256", xt09.SOLID, timeout=14400,
+        )
+
     def decode(self, backend_id, source, target, *, offset=0, length=None, size=None,
                maximum=None, sha256=None, timeout=14400, unvalidated=False):
         """Decode one self-contained span into the new file ``target``.

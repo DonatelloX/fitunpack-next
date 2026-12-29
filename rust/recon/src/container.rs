@@ -152,6 +152,7 @@ fn run<W: Write>(request: &Request, output: W) -> Result<(Decoded, W)> {
     }
     match id {
         "precomp" => farc_core::codecs::precomp::decode_pcf_stream(&mut source, &mut sink)?,
+        "xtool-xt09-profile" => crate::xtool::xt09::decode(&mut source, &mut sink)?,
         "xtool-xtl0" => {
             check_records(request)?;
             farc_core::codecs::decode_xtool_stream(&mut source, &mut sink)

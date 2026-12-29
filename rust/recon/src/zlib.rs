@@ -75,6 +75,17 @@ fn deflate(plain: &[u8], p: Parameters, target: Option<&[u8]>) -> Result<Option<
     }
 }
 
+/// Recompress an XTool 0.9 record whose option stores decimal level and memory.
+pub(crate) fn xt09(plain: &[u8], option: u8) -> Result<Vec<u8>> {
+    let level = option / 10;
+    let memory = option % 10;
+    if plain.len() > SIZE_LIMIT || level > 9 || memory == 0 {
+        return Err("unsupported xt09 zlib record size or option".into());
+    }
+    let parameters = Parameters { level, memory, window: 15, strategy: 0 };
+    deflate(plain, parameters, None)?.ok_or_else(|| "zlib: no output".into())
+}
+
 fn inflate(deflate: &[u8]) -> Result<Vec<u8>> {
     let mut output = Vec::new();
     let mut buffer = vec![0u8; PROBE];

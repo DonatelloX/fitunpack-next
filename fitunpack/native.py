@@ -16,7 +16,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from . import backends, bcm, families, freearc, oo2rec, rtool
+from . import backends, bcm, families, freearc, oo2rec, rtool, winecls, xt09
 from .arc import ArchiveError, _crc_table, extract_solid, inspect_archive, verify_file
 from .filters import undelta_file
 from ._native.xtool_restore import restore
@@ -35,6 +35,9 @@ from .workspace import (
 PINS = {
     "razor": "a84ccbd5083f45bf2d085ad0942619033376d4c5ed17a9263a4f34826a14c550",
     "magic2": "d92f7c60256509f74e36d9b5aab041fe44999b1a3910d70aa83c9d01f062ea29",
+    "lollypop": "2d32c4f4522bc62f63c7949313434f6ca0eaa6b65b44ee5aa8b6b877988b1aa8",
+    "lollypop2": "10cf4fa3d991066c03725d143837c0b5bb2513f526bf182bec9da1ca06110a0b",
+    "msc": "6d3d6b0ff25fd2ac2c8d478b068af55cb053d9b2c08c53964d6559c7c8b8047d",
     "xtool": "de09c5df6a732ad1a8060874c722fd0ef694e8be61acb1d12630a0d6e58e1531",
 }
 
@@ -466,7 +469,8 @@ class _Extraction:
             with TemporaryDirectory(prefix="helper-stage-", dir=self.work) as directory:
                 staged = Path(directory) / "helpers"
                 command = [self.tool, "--output-dir", staged]
-                names = ["arc.ini", "cls-magic2_x64.exe", "rz-1.03.7-stdio.exe"]
+                names = ["arc.ini", "cls-magic2_x64.exe", "rz-1.03.7-stdio.exe",
+                         *winecls.HELPERS.values()]
                 if self.setup_id in rtool.PROFILES:
                     names.append(oo2rec.LIBRARY_NAME)
                 for name in names:
@@ -695,6 +699,12 @@ class _Extraction:
                     rtool.restore(current, target, library, expected, threads=min(self.threads or 4, 4), progress=progress)
                 else:
                     oo2rec.restore(current, target, method, library, progress=progress)
+        elif method == xt09.METHOD and xt09.matches(self.setup_id, info):
+            with monitored():
+                report = connect().restore_xt09_profile(
+                    current, target, offset=offset, length=length, size=expected,
+                )
+            log(f"  fitunpack-recon xt09: SHA-256 {report['sha256']}")
         elif method in PCF_METHODS:
             # The worker identifies the span by its own header before it decodes.
             limit = max(512 << 20, decoded_size(info) * 4)
@@ -722,7 +732,7 @@ class _Extraction:
             limit = expected or max(512 << 20, decoded_size(info) * 4)
             with monitored():
                 freearc.decode(method, current, offset, length, target, maximum=limit)
-        elif name == "magic2":
+        elif name in {"magic2", "magic2l"}:
             helper = self.helpers / "tmp/cls-magic2_x64.exe"
             pin(helper, "magic2")
             limit = max(512 << 20, decoded_size(info) * 4)
@@ -731,6 +741,16 @@ class _Extraction:
             command = [worker("magic2", log), helper, current, offset, length, target, limit, 86400]
             with monitored():
                 run(command, log, timeout=14400, output=decoder_log)
+        elif name in winecls.HELPERS:
+            helper = self.helpers / "tmp" / winecls.HELPERS[name]
+            pin(helper, name)
+            if offset or length != current.stat().st_size:
+                source = packed_input or folder / "packed-input.bin"
+                source.unlink(missing_ok=True)
+                copy_span(current, source, offset, length)
+                current, offset = source, 0
+            with monitored():
+                winecls.decode(method, helper, current, target, log, output=decoder_log)
         elif name == "rzs":
             helper = self.helpers / "tmp/rz-1.03.7-stdio.exe"
             pin(helper, "razor")

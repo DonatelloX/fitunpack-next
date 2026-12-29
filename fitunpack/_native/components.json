@@ -550,6 +550,44 @@
    ],
    "validation_status": "REAL_SAMPLE_VALIDATED",
    "note": ""
+  },
+  "lollypop": {
+   "title": "Lollypop / Lollypop2",
+   "role": "codec",
+   "filenames": [
+    "cls-lollypop*.exe",
+    "cls-lollypop*.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "",
+   "license": "closed source",
+   "native_linux_available": false,
+   "native_arm64_available": false,
+   "compatible_backend": [
+    "native:lollypop",
+    "native:lollypop2"
+   ],
+   "supported_format_versions": [],
+   "validation_status": "REAL_SAMPLE_VALIDATED",
+   "note": "Runs under Wine in bubblewrap. Only the pinned file is run."
+  },
+  "msc": {
+   "title": "MSC",
+   "role": "codec",
+   "filenames": [
+    "cls-msc.dll"
+   ],
+   "product_names": [],
+   "upstream_repository": "",
+   "license": "closed source",
+   "native_linux_available": false,
+   "native_arm64_available": false,
+   "compatible_backend": [
+    "native:msc"
+   ],
+   "supported_format_versions": [],
+   "validation_status": "REAL_SAMPLE_VALIDATED",
+   "note": "Runs under Wine in bubblewrap. Only the pinned file is run."
   }
  },
  "backends": [
@@ -2205,6 +2243,33 @@
      "archive_sha256": "098ac99fa6375eec2318d60e6d6edc27dd6443f3a2d66ffee9ce255caefdbbae"
     }
    ]
+  },
+  {
+   "family": "lollypop",
+   "filename": "cls-lollypop_x64.exe",
+   "sha256": "2d32c4f4522bc62f63c7949313434f6ca0eaa6b65b44ee5aa8b6b877988b1aa8",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": ""
+  },
+  {
+   "family": "lollypop",
+   "filename": "cls-lollypop2_x64.exe",
+   "sha256": "10cf4fa3d991066c03725d143837c0b5bb2513f526bf182bec9da1ca06110a0b",
+   "file_version": "",
+   "architecture": "x86-64",
+   "product_name": "",
+   "upstream_revision": ""
+  },
+  {
+   "family": "msc",
+   "filename": "CLS-MSC.dll",
+   "sha256": "6d3d6b0ff25fd2ac2c8d478b068af55cb053d9b2c08c53964d6559c7c8b8047d",
+   "file_version": "",
+   "architecture": "x86",
+   "product_name": "",
+   "upstream_revision": ""
   }
  ]
 }

@@ -37,6 +37,7 @@ const USAGE: &str = "usage:
   fitunpack-recon restore-container BACKEND INPUT OUTPUT --size N [--sha256 HEX]
   fitunpack-recon xtool-inspect INPUT
   fitunpack-recon xtool-restore INPUT OUTPUT --size N [--sha256 HEX]
+  fitunpack-recon xtool-restore-profile INPUT OUTPUT --size N --sha256 HEX
 
 --allow-unvalidated permits a backend that has no independent fixture.
 STREAM is one raw DEFLATE stream. Existing files are never replaced.
@@ -113,7 +114,7 @@ fn capabilities() -> serde_json::Value {
     })).collect();
     json!({
         "worker": WORKER, "version": env!("CARGO_PKG_VERSION"), "api_version": API_VERSION,
-        "commands": ["version", "capabilities", "probe", "decode", "verify", "xtool-scan"],
+        "commands": ["version", "capabilities", "probe", "decode", "verify", "xtool-scan", "xtool-restore-profile"],
         "in_memory_limit": SIZE_LIMIT, "backends": backends,
     })
 }
@@ -181,6 +182,16 @@ fn run(arguments: Vec<String>) -> std::result::Result<serde_json::Value, Failure
     match names[..] {
         ["capabilities"] => Ok(capabilities()),
         ["probe", input] => to_value(container::probe(Path::new(input), options.offset, options.length)?),
+        ["xtool-restore-profile", input, output] => {
+            digest_required(&options)?;
+            let size = options.size.ok_or_else(|| usage("--size is required"))?;
+            let request = Request {
+                backend: "xtool-xt09-profile", allow_unvalidated: false,
+                input: Path::new(input), offset: options.offset, length: options.length,
+                size: Some(size), maximum: size, sha256: options.sha256.as_deref(),
+            };
+            to_value(container::decode(&request, Path::new(output))?)
+        }
         ["xtool-scan", input] => to_value(chain::probe(
             Path::new(input), options.offset, options.length, &options.outer,
             options.maximum.unwrap_or(u64::MAX), Duration::from_secs(options.timeout.unwrap_or(86400)),

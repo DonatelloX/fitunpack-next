@@ -14,9 +14,12 @@ significato; il client rifiuta ogni altra versione.
 | `verify BACKEND INPUT --sha256 HEX (--size N \| --max-size N)` | Come `decode`, senza scrivere |
 | `verify BACKEND PLAIN METADATA --sha256 HEX --size N` | Come sopra, per i formati separati |
 | `xtool-scan INPUT [--outer METODO] [--max-size N] [--timeout S]` | Formato, metodo XTool, record con decoder ed evidenza, `complete` |
+| `xtool-restore-profile INPUT OUTPUT --size N --sha256 HEX` | `size`, `sha256` |
 
 - `xtool-scan` (da 0.3.0) annulla in memoria gli stadi di `--outer` e legge lo stream
   XTL0 sottostante. Non scrive file. Vedere le [famiglie XTool](xtool-families.md).
+- `xtool-restore-profile` decodifica il profilo XTool 0.9 con chunk da 16 MiB. Il
+  client richiede la dimensione e lo SHA-256 del solido validato.
 - `--offset` e `--length` selezionano un intervallo di `INPUT`, per esempio un
   blocco dentro un archivio, senza copiarlo.
 - `decode` accetta solo un input che dichiara da sé formato e versione. Oggi

@@ -236,3 +236,27 @@ def test_missing_worker_is_reported_before_extraction(repack, tmp_path, monkeypa
     assert Status.MISSING_DEPENDENCY in error and "fitunpack-recon" in error
     assert main([*arguments, "--native"]) != 0
     assert not (tmp_path / "out/fixture.out").exists()
+
+
+@real_recon
+def test_xt09_profile_checks_reconstructed_stream(tmp_path):
+    import hashlib
+    import zlib
+
+    plain = b"xt09 record\x00" * 17
+    source = tmp_path / "input"
+    source.write_bytes(
+        pack("<IiBBIBBIq", 16 << 20, 2, 0, 68, len(plain), 2, 68, len(plain), 2 * len(plain))
+        + plain * 2 + pack("<IIIi", 0, 0, 0, -1)
+    )
+    compressor = zlib.compressobj(6, zlib.DEFLATED, -15, 8)
+    expected = (compressor.compress(plain) + compressor.flush()) * 2
+    output = tmp_path / "output"
+    command = ("xtool-restore-profile", source, output, "--size", len(expected), "--sha256")
+    invalid = call(*command, "0" * 64)
+    assert invalid.returncode != 0
+    assert "SHA-256 mismatch" in invalid.stderr
+    assert not output.exists()
+    result = call(*command, hashlib.sha256(expected).hexdigest())
+    assert result.returncode == 0, result.stderr
+    assert output.read_bytes() == expected

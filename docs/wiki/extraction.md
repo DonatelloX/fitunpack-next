@@ -18,13 +18,16 @@
 | Methods | `--auto` | Forced only |
 | --- | --- | --- |
 | `storing`, `delta`, `srep`, `dispack070`, `magic2`, `rzs`, `rzwb` | farc or native | |
+| `magic2l` | native with the pinned Magic2 helper | |
+| `lollypop`, `lollypop2`, `msc` | native, pinned installer codec under Wine | |
 | `4x4:b128mb:rzw` (exact string) | farc | |
 | `4x4:bNmb:bcm` | native, bundled BCM 1.25 decoder ([bcm.cpp](../../fitunpack/_native/bcm.cpp), MIT) | |
 | `xt4mkw1` to `xt4mkw5` | native, pinned MKW installer only | |
 | `precomp`, `pref` | | native with `fitunpack-recon`, or farc |
 | `lzma`, `tor`, `rep`, `mm`, `exe` | | native with `fitunpack-freearc`, or farc |
 | `grzip`, `lzp`, `dict` | | native with `fitunpack-freearc` |
-| `ppmd`, `xt` | | farc |
+| `ppmd` | | farc |
+| `xt` | XTool 0.9, 16 MiB profile of LEGO 2K Drive | fitunpack-recon |
 | `xt2*`, `xt3*`, `xtl*`, `xtool*` | farc with an XTool declaration in `arc.ini` and payload validation during extraction | native with `fitunpack-recon`, or farc for archives without that declaration |
 | `ktsr` | Rejected | Rejected |
 
@@ -56,6 +59,25 @@ directory before the tree is accepted.
 `run_stage` in `native.py` dispatches one method. The installer helpers `magic2` and
 `razor` run as machine code, only on x86-64 Linux and only with the pinned SHA-256.
 Every decoded file must match its FreeArc CRC before publication.
+
+### Codecs that run under Wine
+
+`lollypop`, `lollypop2` and `msc` have no Linux decoder.
+[winecls.py](../../fitunpack/winecls.py) runs the installer's own codec with Wine
+inside bubblewrap: no network, no access to the home folder, and only the
+SHA-256 values in `native.PINS`. Do not run another build or drop the sandbox.
+
+- `lollypop` and `lollypop2` are console programs that take `input output`.
+  They crash on truncated input, so probe them with a complete stream.
+- `msc` is a 32-bit CLS DLL. [cls_host.c](../../fitunpack/_native/cls_host.c)
+  loads it; clang, lld-link and llvm-dlltool build the host on first use.
+- The Wine prefix is `$XDG_CACHE_HOME/fitunpack/wine-prefix` (about 1.7 GB),
+  created on first use. A `.ready` marker guards against an interrupted
+  creation, which would make every later run hang.
+
+Evidence: `fg-01.bin` (`srep+msc+lollypop2`, 4 files) and `fg-04.bin`
+(`srep+dispack070+delta+lollypop`, 4 files) of the Spider-Man: Shattered
+Dimensions installer passed all file CRCs on 2026-12-29.
 
 ### XTool
 
@@ -145,6 +167,16 @@ needs no code.
 Read the [xt3u case and record matrix](../xtool-families.md#caso-xt3u) before
 changing the evidence in `XTOOL.subcodecs` or in
 [xtl0.rs](../../rust/recon/src/xtool/xtl0.rs): the two lists must agree.
+
+### LEGO 2K Drive XTool 0.9
+
+The pinned installer and FreeArc directory identify the `xt` profile for
+`fg-01.bin`. Automatic extraction selects the native pipeline. Magic2 and SREP
+produce a 16 MiB-chunk XTool stream whose records use zlib (0 and 2) or Reflate
+(1). The reconstruction worker checks the solid size and its pinned SHA-256,
+and fitunpack checks each extracted file against the original archive CRC.
+The real archive validated all 122 files. Other `xt` profiles still require
+their own validation.
 
 ## Adding or promoting a codec
 

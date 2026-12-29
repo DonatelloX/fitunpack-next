@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from . import backends, bcm, families, freearc, oo2rec, rtool
+from . import backends, bcm, families, freearc, oo2rec, rtool, winecls, xt09
 from .arc import ArchiveError
 from .extract import find_tool
 from .native import external_programs, external_xtools, pin, rzwb_helper, rzwb_span
@@ -91,6 +91,18 @@ CODECS = {
         verified_profile="pinned LOLZ helper (native)", farc_validated=True,
         supported_backends=("farc", "native"),
     ),
+    "magic2l": Codec(
+        "Magic2l", helper=("cls-magic2_x64.exe", "magic2"),
+        verified_profile="Magic2l via the pinned Magic2 helper",
+        supported_backends=("native",),
+    ),
+    **{
+        name: Codec(
+            family, helper=(winecls.HELPERS[name], name),
+            verified_profile="pinned installer codec under Wine", supported_backends=("native",),
+        )
+        for name, family in (("lollypop", "Lollypop"), ("lollypop2", "Lollypop2"), ("msc", "MSC"))
+    },
     "rzs": Codec(
         "Razor", helper=("rz-1.03.7-stdio.exe", "razor"),
         limits="512 MiB decoded per stream (native)", farc_validated=True,
@@ -212,6 +224,8 @@ def assess(method, aliases, helper_dir, helper_error):
         env, tool = codec.tool
         if not find_tool(env, [tool]):
             return False, f"missing dependency ({tool})"
+    if name in winecls.HELPERS and winecls.missing(name):
+        return False, f"missing dependency ({', '.join(winecls.missing(name))})"
     if codec.helper:
         filename, profile = codec.helper
         if (
@@ -671,11 +685,30 @@ def archive_plans(
                 rtool_profile = Assessment(
                     Status.SUPPORTED_WITH_PROFILE, "pinned RTool Oodle 7 profile",
                 )
+        xt09_profile = None
+        if xt09.matches(setup_id, info):
+            from .reconstruction import WorkerError, connect
+
+            try:
+                worker = connect()
+            except WorkerError as error:
+                xt09_profile = Assessment(Status.MISSING_DEPENDENCY, str(error))
+            else:
+                if xt09.COMMAND in worker.capabilities.get("commands", ()):
+                    xt09_profile = Assessment(
+                        Status.SUPPORTED_WITH_PROFILE, "CRC-validated XTool 0.9 profile",
+                    )
+                else:
+                    xt09_profile = Assessment(
+                        Status.MISSING_DEPENDENCY, "fitunpack-recon has no XTool 0.9 profile command",
+                    )
         for index, block, stage, method in methods(info):
             name = method.split(":", 1)[0]
             rust = farc_assessment(method, farc, programs)
             family_decoder_available = rust.status == Status.KNOWN_FAMILY_UNVALIDATED
-            if rtool_profile and method in rtool.METHODS and not backends.find(method):
+            if xt09_profile and method == xt09.METHOD:
+                builtin = xt09_profile
+            elif rtool_profile and method in rtool.METHODS and not backends.find(method):
                 builtin = rtool_profile
             elif name in MKW_ALIASES and setup_id == MKW_SETUP and aliases.get(name) == MKW_ALIASES[name]:
                 helper = aliases[name]

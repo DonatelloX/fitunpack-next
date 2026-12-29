@@ -221,7 +221,7 @@ def test_worker_reports_manifest_version_and_commands():
     assert capabilities["version"] == version
     assert capabilities["api_version"] == 1
     assert set(capabilities["commands"]) == {
-        "version", "capabilities", "probe", "decode", "verify", "xtool-scan"
+        "version", "capabilities", "probe", "decode", "verify", "xtool-scan", "xtool-restore-profile"
     }
     assert capabilities["in_memory_limit"] == 128 << 20
     known = {item.backend_id: item for item in reconstruction.descriptors()}
