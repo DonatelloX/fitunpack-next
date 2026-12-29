@@ -11,7 +11,7 @@ import subprocess
 from struct import Struct
 from tempfile import TemporaryDirectory
 
-from .arc import ArchiveError
+from .arc import ArchiveError, write_all as _write
 from .workers import worker
 from .workspace import publish
 
@@ -75,15 +75,6 @@ def inspect_prefix(path):
             stream.seek(literal_size, 1)
             blocks += 1
             size += literal_size
-
-
-def _write(output, data):
-    remaining = memoryview(data)
-    while remaining:
-        written = output.write(remaining)
-        if not written:
-            raise ArchiveError("could not write oo2rec output")
-        remaining = remaining[written:]
 
 
 def _copy_literal(stream, output, size):

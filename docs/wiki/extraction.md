@@ -79,6 +79,13 @@ Evidence: `fg-01.bin` (`srep+msc+lollypop2`, 4 files) and `fg-04.bin`
 (`srep+dispack070+delta+lollypop`, 4 files) of the Spider-Man: Shattered
 Dimensions installer passed all file CRCs on 2026-12-29.
 
+### RTool Oodle profile
+
+[rtool.py](../../fitunpack/rtool.py) restores `xt3d9a`. A record with flag 2
+holds a nested XTL0 stream: rebuild its records, then compress only the sized
+part of the result (`[u32 size][data][u32 0]`). LEGO Horizon Adventures has 207
+such records in `fg-01.bin`.
+
 ### XTool
 
 - `xt4mkw1–5` map to the `mkw1`, `mkw2`, `mkw3`, `mkw2` and `mkw4` helpers. The

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import errno
+import time
 import lzma
 import os
 from functools import lru_cache
@@ -294,6 +296,28 @@ def inspect_archive(path: Path, *, file_records: bool = False) -> ArchiveInfo:
     return ArchiveInfo(polynomial, tuple(blocks))
 
 
+def write_all(output, data):
+    """Write all of ``data`` to an unbuffered file, also when the kernel is short of memory.
+
+    On WSL2 a write to a Windows drive needs 64 KiB of contiguous kernel memory
+    and can fail with ENOMEM while RAM is free. Smaller writes need less.
+    """
+    view, limit, failures = memoryview(data), len(data), 0
+    while view:
+        try:
+            written = output.write(view[:limit])
+        except OSError as error:
+            failures += 1
+            if error.errno != errno.ENOMEM or failures > 20:
+                raise
+            limit = 16 * 1024
+            time.sleep(min(failures - 1, 5))
+            continue
+        if not written:
+            raise ArchiveError("could not write the output file")
+        view, failures = view[written:], 0
+
+
 class SegmentReader:
     """Read consecutive ``(path, offset, length)`` spans as a single stream."""
 
@@ -367,14 +391,14 @@ def extract_solid(
                     raise
                 except OSError:
                     target.unlink(missing_ok=True)
-            output = None if linked else target.open("xb")
+            output = None if linked else target.open("xb", buffering=0)
             try:
                 while remaining:
                     data = stream.read(min(remaining, 1024 * 1024))
                     if not data:
                         raise ArchiveError("truncated decoded solid stream")
                     if output:
-                        output.write(data)
+                        write_all(output, data)
                     crc = crc_update(data, info.polynomial, crc)
                     remaining -= len(data)
                     if on_bytes:

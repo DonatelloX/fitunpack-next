@@ -2,12 +2,13 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
+import io
 import os
 from pathlib import Path
 from queue import SimpleQueue
 from tempfile import TemporaryDirectory
 
-from ._native.xtool_format import Reader
+from ._native.xtool_format import DESCRIPTOR, Reader
 from ._native.xtool_scan import block_spans
 from .arc import ArchiveError
 from .oo2rec import _copy_literal, _write, oodle_compressor
@@ -24,6 +25,10 @@ PROFILES = {
     LEGO_HORIZON_SETUP: "d01afdc640977f08ef59cfa7207f3482677893e84ca3937ad5f124dfba2e194d",
 }
 METHODS = frozenset({"doodle9ma", "doodle9ka", "xt3d9a"})
+
+# Record flags: the payload is a stream of chunks, or repeats an earlier record.
+NESTED, DUPLICATED = 2, 4
+MAX_RECORD = 32 << 20
 
 
 def matches(setup_id, info):
@@ -54,6 +59,59 @@ def _dedup_table(stream, size):
     return table
 
 
+def _compress_record(codec, option, raw, old, compress):
+    if codec != 11 or option >> 7 != 0x200 or (option & 7) not in {1, 2}:
+        raise ArchiveError(f"unsupported RTool record: codec={codec}, option={option:#x}")
+    data = compress(7 + (option & 7), (option >> 3) & 15, raw)
+    if len(data) != old:
+        raise ArchiveError(f"restored {len(data)} bytes, expected {old}")
+    return data
+
+
+def _restore_nested(data, compress):
+    """Rebuild the bytes that a nested record holds, before its own compression.
+
+    The chunks restore to a 4-byte size, that many bytes and four zero bytes.
+    Only the sized part is compressed again. Only one level of plain records
+    and a single part have been seen; anything else is refused.
+    """
+    stream = io.BytesIO(data)
+    output = bytearray()
+
+    def take(length):
+        if not 0 <= length <= len(data) - stream.tell():
+            raise ArchiveError("truncated nested RTool record")
+        return stream.read(length)
+
+    def number(width):
+        return int.from_bytes(take(width), "little", signed=True)
+
+    while (count := number(4)) >= 0:
+        if count > 65536:
+            raise ArchiveError("nested RTool descriptor limit exceeded")
+        packed = number(8)
+        descriptors = [DESCRIPTOR.unpack(take(DESCRIPTOR.size)) for _ in range(count)]
+        if sum(item[2] for item in descriptors) != packed:
+            raise ArchiveError("nested RTool record sizes do not cover the payload")
+        records = []
+        for flags, old, new, _resource, codec, option in descriptors:
+            if flags:
+                raise ArchiveError(f"unsupported nested RTool record: flags={flags}")
+            records.append(_compress_record(codec, option, take(new), old, compress))
+        for index in range(count + 1):
+            output += take(number(4))
+            if index < count:
+                output += records[index]
+            if len(output) > MAX_RECORD:
+                raise ArchiveError("nested RTool output is too large")
+    if stream.tell() != len(data):
+        raise ArchiveError("unexpected data after a nested RTool record")
+    size = int.from_bytes(output[:4], "little")
+    if len(output) != size + 8 or output[-4:] != bytes(4):
+        raise ArchiveError("unsupported nested RTool framing")
+    return bytes(output[4:-4])
+
+
 def _records(descriptors, payload):
     for flags, old, new, _resource, codec, option in descriptors:
         yield flags, old, new, codec, option, payload
@@ -67,19 +125,21 @@ def _restore_blocks(stream, output, size, expected, compress, map_records=map, p
 
     def restore_record(record):
         flags, old, new, codec, option, offset = record
-        if flags == 4 and new == 0:
+        if flags == DUPLICATED and new == 0:
             return None
-        if flags or codec != 11 or option >> 7 != 0x200 or (option & 7) not in {1, 2}:
+        if flags not in (0, NESTED):
             raise ArchiveError(f"unsupported RTool record: flags={flags}, codec={codec}, option={option:#x}")
-        if not 0 < new <= 32 << 20:
+        if not 0 < new <= MAX_RECORD:
             raise ArchiveError("unsupported RTool Oodle record size")
         raw = os.pread(stream.fileno(), new, offset)
         if len(raw) != new:
             raise ArchiveError("truncated RTool Oodle record")
-        data = compress(7 + (option & 7), (option >> 3) & 15, raw)
-        if len(data) != old:
-            raise ArchiveError(f"RTool record at {offset}: restored {len(data)} bytes, expected {old}")
-        return data
+        try:
+            if flags == NESTED:
+                raw = _restore_nested(raw, compress)
+            return _compress_record(codec, option, raw, old, compress)
+        except ArchiveError as error:
+            raise ArchiveError(f"RTool record at {offset}: {error}") from error
 
     for descriptors, payload, packed, literals in block_spans(stream, size):
         end = stream.tell()
