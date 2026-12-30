@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from . import backends, bcm, families, freearc, oo2rec, rtool, winecls, xt09
+from . import backends, bcm, families, freearc, oo2rec, rtool, clscodecs, xt09
 from .arc import ArchiveError
 from .extract import find_tool
 from .native import external_programs, external_xtools, pin, rzwb_helper, rzwb_span
@@ -98,8 +98,8 @@ CODECS = {
     ),
     **{
         name: Codec(
-            family, helper=(winecls.HELPERS[name], name),
-            verified_profile="pinned installer codec under Wine", supported_backends=("native",),
+            family, helper=(clscodecs.HELPERS[name], name),
+            verified_profile="pinned installer codec, native loader", supported_backends=("native",),
         )
         for name, family in (("lollypop", "Lollypop"), ("lollypop2", "Lollypop2"), ("msc", "MSC"))
     },
@@ -224,8 +224,8 @@ def assess(method, aliases, helper_dir, helper_error):
         env, tool = codec.tool
         if not find_tool(env, [tool]):
             return False, f"missing dependency ({tool})"
-    if name in winecls.HELPERS and winecls.missing(name):
-        return False, f"missing dependency ({', '.join(winecls.missing(name))})"
+    if name in clscodecs.HELPERS and clscodecs.missing(name):
+        return False, f"missing dependency ({', '.join(clscodecs.missing(name))})"
     if codec.helper:
         filename, profile = codec.helper
         if (
@@ -339,6 +339,13 @@ def check_compatibility(archives, setup, *, farc=None, mode="native", log=print,
                 operation.name in {"VCDIFF resource reconstruction", "VCDIFF x2n reconstruction"}
                 and not find_tool("FITUNPACK_XDELTA3", ["xdelta3"])
             )
+            if operation.name == "inner pack reconstruction":
+                from .innerpack import missing_tools as inner_missing
+
+                absent = inner_missing()
+                if absent:
+                    log(f"  missing dependency ({', '.join(absent)})")
+                    missing_tools = True
             if operation.name == "MKW reconstruction":
                 from .reconstruct import folder_zstd_dependency
 

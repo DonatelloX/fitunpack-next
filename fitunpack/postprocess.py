@@ -9,11 +9,12 @@ import shutil
 import subprocess
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-from . import vcdiff_resources
+from . import innerpack, litpatch, rtpatch, vcdiff_resources
+from . import language as languages
 from .arc import ArchiveError
 from .extract import find_tool
 from .recompress import RECOMPRESSORS, recompress
-from .reconstruct import PROFILES, assemble, checked_path, manifest_entries, reconstruct
+from .reconstruct import PROFILES, assemble, checked_path, existing_path, manifest_entries, reconstruct
 from .resource_map import assemble_resources, read_literal_patch, read_resource_map
 from .progress import Progress
 from .verify import _hash_file
@@ -37,6 +38,11 @@ class Operation:
 
 
 OPERATIONS = {
+    "inner_pack": Operation(
+        "inner pack reconstruction", "Ogg pack and HDiffPatch", "installer files",
+        ("innoextract", "hpatchz"), "Vorbis Ogg pack",
+        "stored FreeArc result", "installer MD5", "SUPPORTED_WITH_PROFILE",
+    ),
     "mkw": Operation(
         "MKW reconstruction", "folder frames and HDiffPatch", "MKW.nup",
         ("innoextract", "hpatchz", "Zstandard 1.4.0 folder worker"), "pinned setup",
@@ -57,6 +63,12 @@ OPERATIONS = {
         "opaque NCA bytes", ("innoextract", "native Yaz0 worker"),
         "pinned setup, x2 literal records", "8 GiB output, 2 MiB metadata",
         "installer MD5", "SUPPORTED_WITH_PROFILE",
+    ),
+    "literal_patch": Operation(
+        "installer patches", "RTPatch package and x2 literal records", "extracted files",
+        ("innoextract", "native 32-bit worker"), "pinned patchw32.dll, x2 records",
+        "one copy of the patched files",
+        "installer or repack MD5", "SUPPORTED_WITH_PROFILE",
     ),
 }
 
@@ -96,6 +108,8 @@ def postprocess_plan(setup_id, paths):
     paths = {str(path).lower() for path in paths}
     if setup_id == ODYSSEY_SETUP and f"{ODYSSEY_STEM}.nca.map" in paths:
         return OPERATIONS["resource_map"]
+    if {innerpack.PACK, innerpack.PATCH} <= paths:
+        return OPERATIONS["inner_pack"]
     if any(
         path.endswith(".x2m") and set(x2n_inputs(path[:-4])) <= paths
         for path in paths
@@ -108,6 +122,8 @@ def postprocess_plan(setup_id, paths):
             "unrecognized installer reconstruction", "installer intermediates",
             "unknown", (), "unknown", "unknown", "unknown", "UNSUPPORTED",
         )
+    if litpatch.targets(paths) or any(path.rsplit("/", 1)[-1] == "patch.pak" for path in paths):
+        return OPERATIONS["literal_patch"]
     return None
 
 
@@ -129,6 +145,10 @@ def reconstruction_space(out, setup_id, infos):
         prefixes = tuple(f"{folder}/" for folder, _, _ in folders)
         frames = sum(size for path, size in sizes.items() if path.startswith(prefixes))
         return sizes.get(base, 0), 2 * frames + sizes.get(diff, 0)
+    if operation is OPERATIONS["inner_pack"]:
+        return innerpack.space(
+            next(size for path, size in sizes.items() if path.lower() == innerpack.PACK)
+        )
     if operation is OPERATIONS["x2n_vcdiff"]:
         names = {path.lower(): size for path, size in sizes.items()}
         for name in names:
@@ -144,6 +164,16 @@ def reconstruction_space(out, setup_id, infos):
         if (out / ODYSSEY_RESULT).exists():
             return 0, 0
         return ODYSSEY_OUTPUT_BYTES, ODYSSEY_CACHE_BYTES
+    if operation is OPERATIONS["literal_patch"]:
+        names = {path.lower(): size for path, size in sizes.items()}
+        literal = max((names[name.lower()] for name in litpatch.targets(sizes)), default=0)
+        # RTPatch keeps a patched copy of every file in the package's folder.
+        folders = {name.rpartition("/")[0] for name in names if name.rsplit("/", 1)[-1] == "patch.pak"}
+        staged = sum(
+            size for name, size in names.items()
+            if name.rpartition("/")[0] in folders and name.endswith(".pak")
+        )
+        return 0, max(literal, staged)
     return 0, 0
 
 
@@ -157,6 +187,12 @@ def reconstruction_inputs(setup_id, paths):
         return {path for path in paths if path in (diff, base) or path.startswith(prefixes)}
     if operation is OPERATIONS["resource_map"]:
         return {path for path in paths if is_intermediate(path)}
+    if operation is OPERATIONS["inner_pack"]:
+        return {path for path in paths if path.lower() in (innerpack.PACK, innerpack.PATCH)}
+    if operation is OPERATIONS["literal_patch"]:
+        return {name + litpatch.SUFFIX for name in litpatch.targets(paths)} | {
+            path for path in paths if path.lower().rsplit("/", 1)[-1] == "patch.pak"
+        }
     return set()
 
 
@@ -188,7 +224,9 @@ class ManifestReport:
 
 def is_intermediate(path):
     name = str(path).lower()
-    return name.endswith((".nca.map", ".nca.sml", ".x2", ".x5n")) or (
+    return name in (innerpack.PACK, innerpack.PATCH) or name.endswith(
+        (".nca.map", ".nca.sml", ".x2", ".x5n")
+    ) or (
         name.startswith("temp/") and name.endswith((".fgu", ".szs", ".bfstm", ".aras", ".mp4"))
     )
 
@@ -196,7 +234,7 @@ def is_intermediate(path):
 def verify_final_manifest(out, manifest, *, inventory=False, progress=None):
     progress = progress or Progress(enabled=False)
     missing, invalid = [], []
-    paths = {name: checked_path(out, name) for name in manifest}
+    paths = {name: existing_path(out, name) for name in manifest}
     total = sum(path.stat().st_size for path in paths.values() if path.is_file())
     with progress.stage("final MD5", output_size=total) as stage:
         for name, expected in manifest.items():
@@ -206,10 +244,11 @@ def verify_final_manifest(out, manifest, *, inventory=False, progress=None):
             elif _hash_file(path, "md5", stage.advance) != expected:
                 invalid.append(name)
     intermediates, extra = [], []
+    listed = {path.relative_to(out).as_posix() for path in paths.values()}
     if inventory and out.is_dir():
         for path in sorted(out.rglob("*")):
             name = path.relative_to(out).as_posix()
-            if name.startswith(WORK_NAME + "/") or not path.is_file() or name in manifest:
+            if name.startswith(WORK_NAME + "/") or not path.is_file() or name in listed:
                 continue
             (intermediates if is_intermediate(name) else extra).append(name)
     return ManifestReport(len(manifest), tuple(missing), tuple(invalid), tuple(intermediates), tuple(extra))
@@ -346,9 +385,10 @@ def rebuild_odyssey(out, expected, log, on_bytes=None):
     log("POSTPROCESS_COMPLETED Odyssey resource reconstruction")
 
 
-def finish_postprocessing(out, setup, setup_id, paths, run, log, *, progress=None):
+def finish_postprocessing(out, setup, setup_id, paths, run, log, *, progress=None, language=None):
     """Reconstruct and verify. Return the installer manifest only if it was verified."""
     progress = progress or Progress(log, enabled=False)
+    paths = list(paths)
     operation = postprocess_plan(setup_id, paths)
     tool = find_tool("FITUNPACK_INNOEXTRACT", ["innoextract"])
     if operation:
@@ -372,12 +412,39 @@ def finish_postprocessing(out, setup, setup_id, paths, run, log, *, progress=Non
             if operation:
                 raise ArchiveError("POSTPROCESS_UNSUPPORTED installer manifest unavailable") from error
             manifest = {}
+        if operation is OPERATIONS["literal_patch"]:
+            names = litpatch.targets(paths)
+            accepted = litpatch.shipped_checksums(out, paths, language)
+            for name, digest in manifest.items():
+                accepted[name.lower()] = {digest}
+            # The known repack's Russian installation is the unpatched game.
+            packages = [] if language == "rus" else rtpatch.packages(out, paths)
+            for package in packages:
+                with progress.stage("RTPatch"):
+                    rtpatch.apply(out, package, accepted, setup, tool, log)
+            with progress.stage("x2 patches") as stage:
+                litpatch.apply(out, names, accepted, log, on_bytes=stage.advance)
+            if names or packages:
+                log("POSTPROCESS_COMPLETED installer patches")
+            operation = None
         if manifest:
             report = verify_final_manifest(out, manifest, progress=progress)
             if report.verified:
                 if operation:
                     log(f"POSTPROCESS_COMPLETED {operation.name} (existing output verified)")
                 report_manifest(report, log)
+                return manifest
+            if operation is OPERATIONS["inner_pack"] and report.missing and not report.invalid:
+                try:
+                    with progress.stage("inner pack") as stage:
+                        innerpack.rebuild(
+                            out, manifest, report.missing, run, log, on_bytes=stage.advance
+                        )
+                except (ArchiveError, OSError):
+                    report_manifest(report, log)
+                    raise
+                log("POSTPROCESS_COMPLETED inner pack reconstruction")
+                log(f"FINAL_OUTPUT_VERIFIED {len(manifest)} installer MD5 checks")
                 return manifest
             if operation is OPERATIONS["x2n_vcdiff"] and len(report.invalid) == 1 and not report.missing:
                 relative = report.invalid[0]
@@ -412,6 +479,13 @@ def finish_postprocessing(out, setup, setup_id, paths, run, log, *, progress=Non
             raise ArchiveError(f"POSTPROCESS_UNSUPPORTED {operation.name}")
         if manifest:
             raise ArchiveError("installer manifest verification failed")
+        if language:
+            manifest = languages.install(out, language, log)
+            report = verify_final_manifest(out, manifest, progress=progress)
+            report_manifest(report, log)
+            if not report.verified:
+                raise ArchiveError(f"the {language} installation does not match its MD5 list")
+            return manifest
         log("FINAL_OUTPUT_UNVERIFIED installer manifest unavailable")
         return None
     except (ArchiveError, OSError, ValueError, subprocess.SubprocessError):

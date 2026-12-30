@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | `storing`, `delta`, `srep`, `dispack070`, `magic2`, `rzs`, `rzwb` | farc or native | |
 | `magic2l` | native with the pinned Magic2 helper | |
-| `lollypop`, `lollypop2`, `msc` | native, pinned installer codec under Wine | |
+| `lollypop`, `lollypop2`, `msc` | native, pinned installer codec in our own loader | |
 | `4x4:b128mb:rzw` (exact string) | farc | |
 | `4x4:bNmb:bcm` | native, bundled BCM 1.25 decoder ([bcm.cpp](../../fitunpack/_native/bcm.cpp), MIT) | |
 | `xt4mkw1` to `xt4mkw5` | native, pinned MKW installer only | |
@@ -60,24 +60,28 @@ directory before the tree is accepted.
 `razor` run as machine code, only on x86-64 Linux and only with the pinned SHA-256.
 Every decoded file must match its FreeArc CRC before publication.
 
-### Codecs that run under Wine
+### Installer CLS codecs
 
-`lollypop`, `lollypop2` and `msc` have no Linux decoder.
-[winecls.py](../../fitunpack/winecls.py) runs the installer's own codec with Wine
-inside bubblewrap: no network, no access to the home folder, and only the
-SHA-256 values in `native.PINS`. Do not run another build or drop the sandbox.
+`lollypop`, `lollypop2` and `msc` have no Linux decoder, so the installer's own
+codec runs, only with the SHA-256 values in `native.PINS`.
 
-- `lollypop` and `lollypop2` are console programs that take `input output`.
-  They crash on truncated input, so probe them with a complete stream.
-- `msc` is a 32-bit CLS DLL. [cls_host.c](../../fitunpack/_native/cls_host.c)
-  loads it; clang, lld-link and llvm-dlltool build the host on first use.
-- The Wine prefix is `$XDG_CACHE_HOME/fitunpack/wine-prefix` (about 1.7 GB),
-  created on first use. A `.ready` marker guards against an interrupted
-  creation, which would make every later run hang.
+- `lollypop` and `lollypop2` are 64-bit console programs that take `input output`.
+  [clsexe.cpp](../../fitunpack/_native/clsexe.cpp) loads them natively, starts
+  their entry point and lets them open only those two files. They crash on
+  truncated input, so probe them with a complete stream.
+- `msc` is a 32-bit CLS DLL.
+  [clsmsc.cpp](../../fitunpack/_native/clsmsc.cpp) loads it and passes it
+  FreeArc's callback; it can open no file. It is built with `g++ -m32 -nostdlib`
+  on the shared base [pe32.hpp](../../fitunpack/_native/pe32.hpp).
+
+Wine is not used. [clscodecs.py](../../fitunpack/clscodecs.py) picks the runner.
 
 Evidence: `fg-01.bin` (`srep+msc+lollypop2`, 4 files) and `fg-04.bin`
 (`srep+dispack070+delta+lollypop`, 4 files) of the Spider-Man: Shattered
-Dimensions installer passed all file CRCs on 2026-12-29.
+Dimensions installer passed all file CRCs under Wine, before the native loaders, on 2026-12-29; `fg-04.bin`
+passed them with the native loader on 2026-12-30.
+A clean installation of all six archives of that installer, with no Wine, then passed
+every file CRC, its patches and 401 installer MD5 checks on 2026-12-30.
 
 ### RTool Oodle profile
 
@@ -259,3 +263,12 @@ executables without loading them.
 - The registry drives reports only. It never selects a decoder.
 - Edit families and backends in the JSON. Regenerate the file list with
   [update_components.py](../../native/update_components.py).
+
+### Magic2l su stream grandi
+
+Oltre la soglia `ldmfMaxMemoryUsage` il decoder lolz salva la sua finestra in un
+file temporaneo, tramite la libreria C dell'EXE che il caricatore nativo non
+inizializza. `magic2.cpp` sostituisce le cinque funzioni di file (indirizzi validi
+per l'immagine fissata) con equivalenti Linux. Il file `<output>.window` viene
+rimosso alla fine. Nessun uso di Wine: verificato su `fg-03.bin` di Spider-Man
+Shattered Dimensions.

@@ -16,7 +16,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from . import backends, bcm, families, freearc, oo2rec, rtool, winecls, xt09
+from . import backends, bcm, families, freearc, oo2rec, rtool, clscodecs, xt09
 from .arc import ArchiveError, _crc_table, extract_solid, inspect_archive, verify_file
 from .filters import undelta_file
 from ._native.xtool_restore import restore
@@ -337,7 +337,7 @@ def has_saved_work(out, work_dir=None):
 
 def extract_native(
     jobs, out, setup, *, resume=True, log=print, farc=None, automatic=False, ram_limit_mb=None,
-    keep_intermediate=False, progress=None, work_dir=None, threads=None,
+    keep_intermediate=False, progress=None, work_dir=None, threads=None, language=None,
 ):
     """Extract, publish and post-process. Return the manifest if it was verified."""
     if setup is None and farc is None and not automatic:
@@ -362,7 +362,7 @@ def extract_native(
             jobs, out, setup, work, record=record, resume=resume, log=progress.log, farc=farc,
             automatic=automatic, ram_limit_mb=ram_limit_mb, threads=threads,
             keep_intermediate=keep_intermediate, progress=progress, exclusive=exclusive,
-            output_exclusive=output_exclusive,
+            output_exclusive=output_exclusive, language=language,
         ).run()
 
 
@@ -457,7 +457,8 @@ class _Extraction:
         self.progress.plan(0)
         paths = (entry.path for info in self.infos.values() for block in info.blocks for entry in block.files)
         return finish_postprocessing(
-            self.out, self.setup, self.setup_id, paths, run, log, progress=self.progress
+            self.out, self.setup, self.setup_id, paths, run, log, progress=self.progress,
+            language=self.language,
         )
 
     def prepare_native(self):
@@ -470,7 +471,7 @@ class _Extraction:
                 staged = Path(directory) / "helpers"
                 command = [self.tool, "--output-dir", staged]
                 names = ["arc.ini", "cls-magic2_x64.exe", "rz-1.03.7-stdio.exe",
-                         *winecls.HELPERS.values()]
+                         *clscodecs.HELPERS.values()]
                 if self.setup_id in rtool.PROFILES:
                     names.append(oo2rec.LIBRARY_NAME)
                 for name in names:
@@ -741,8 +742,8 @@ class _Extraction:
             command = [worker("magic2", log), helper, current, offset, length, target, limit, 86400]
             with monitored():
                 run(command, log, timeout=14400, output=decoder_log)
-        elif name in winecls.HELPERS:
-            helper = self.helpers / "tmp" / winecls.HELPERS[name]
+        elif name in clscodecs.HELPERS:
+            helper = self.helpers / "tmp" / clscodecs.HELPERS[name]
             pin(helper, name)
             if offset or length != current.stat().st_size:
                 source = packed_input or folder / "packed-input.bin"
@@ -750,7 +751,7 @@ class _Extraction:
                 copy_span(current, source, offset, length)
                 current, offset = source, 0
             with monitored():
-                winecls.decode(method, helper, current, target, log, output=decoder_log)
+                clscodecs.decode(method, helper, current, target, log, output=decoder_log)
         elif name == "rzs":
             helper = self.helpers / "tmp/rz-1.03.7-stdio.exe"
             pin(helper, "razor")

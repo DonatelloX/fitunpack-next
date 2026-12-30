@@ -23,7 +23,7 @@ ARCHIVE_SCRATCH = ("farc-", "rzwb-", "stage-decoder-", "verified.partial")
 DECODED_SCRATCH = (
     "block-", "input-block-", "solid.bin", "razor-transcript.bin", "decoder.log", OWNER_NAME,
 )
-WORK_SCRATCH = ("helper-stage-", "install-")
+WORK_SCRATCH = ("helper-stage-", "install-", "inner-pack-", "rtpatch-", "cls-stage-")
 PUBLISH_SCRATCH = ".fitunpack-publish-"
 LINK_UNSUPPORTED = {
     errno.EPERM, errno.EXDEV, errno.EMLINK, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS,

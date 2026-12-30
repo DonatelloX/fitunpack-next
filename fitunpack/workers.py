@@ -13,6 +13,12 @@ from . import _native
 from .arc import ArchiveError
 
 
+_PE32_COMMAND = [
+    "g++", "-m32", "-std=c++17", "-O2", "-nostdlib", "-static", "-ffreestanding",
+    "-fno-pie", "-no-pie", "-fno-exceptions", "-fno-rtti", "-fno-stack-protector",
+    "-fno-threadsafe-statics", "-fno-tree-loop-distribute-patterns",
+    "-mgeneral-regs-only", "-mstackrealign", "{source}", "-o", "{output}",
+]
 _COMMANDS = {
     "yaz0_level1": ["g++", "-std=c++17", "-O3", "-Wall", "-Wextra", "{source}", "-o", "{output}"],
     "oodle7": ["g++", "-std=c++17", "-O2", "-maccumulate-outgoing-args", "-pthread", "{source}", "-o", "{output}"],
@@ -38,6 +44,10 @@ _COMMANDS = {
         "-o",
         "{output}",
     ],
+    "clsexe": [
+        "g++", "-std=c++17", "-O2", "-maccumulate-outgoing-args", "-pthread",
+        "{source}", "-o", "{output}",
+    ],
     "zstd_bridge": [
         "g++",
         "-std=c++17",
@@ -49,6 +59,9 @@ _COMMANDS = {
         "{output}",
         "-lzstd",
     ],
+    # 32-bit and without libc, so these need no 32-bit system libraries.
+    "clsmsc": _PE32_COMMAND,
+    "rtpatch": _PE32_COMMAND,
     "folder_zstd": [
         "cc",
         "-O2",
@@ -59,7 +72,8 @@ _COMMANDS = {
         "{output}",
     ],
 }
-_PE_WORKERS = {"oodle7", "razor", "magic2", "zstd_bridge"}
+_PE32_WORKERS = {"clsmsc", "rtpatch"}
+_PE_WORKERS = {"clsexe", "oodle7", "razor", "magic2", "zstd_bridge"}
 
 
 def worker(name, log=print) -> Path:
@@ -73,11 +87,16 @@ def worker(name, log=print) -> Path:
             f"native worker {name} is supported only on Linux x86_64/amd64"
         )
 
+    if name in _PE32_WORKERS and machine not in ("x86_64", "amd64", "i686"):
+        raise ArchiveError(f"native worker {name} is supported only on x86 Linux")
+
     source_root = Path(_native.__file__).parent
     source = source_root / (name + (".c" if name == "folder_zstd" else ".cpp"))
     dependencies = [source]
     if name in _PE_WORKERS:
         dependencies.append(source_root / "pe_image.hpp")
+    if name in _PE32_WORKERS:
+        dependencies.append(source_root / "pe32.hpp")
     try:
         digest = hashlib.sha256()
         for path in dependencies:

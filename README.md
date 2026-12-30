@@ -131,6 +131,7 @@ Everyday options (`fitunpack --help` lists all of them):
 | `--select PATTERN` | Include matching optional or selective archives; repeat it or use `--select all` |
 | `--list` | Show the planned archives and destinations without extracting |
 | `--verify-final` | Audit the installer MD5 manifest: missing, corrupt, intermediate and extra files |
+| `--language CODE` | Install one language of a multi-language repack (`ita`, `eng`, `rus`, ...) and verify it against that language's MD5 list |
 | `--cleanup` | Delete intermediates once the installer manifest is verified |
 | `--cleanup-dry-run` | List those files and the recoverable space, deleting nothing |
 | `--work-dir DIR` | Keep resume data and scratch outside the output, for example on ext4 (`work_dir` in the configuration) |

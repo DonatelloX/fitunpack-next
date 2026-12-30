@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 from dataclasses import replace
 import os
 import signal
@@ -12,6 +13,7 @@ import threading
 from pathlib import Path
 
 from . import __version__, steam
+from . import language as languages
 from .arc import ArchiveError, inspect_archive
 from .config import load_config
 from .extract import ExtractError, ToolMissing, doctor, extract, find_tool, plan_jobs
@@ -235,7 +237,18 @@ def build_parser() -> argparse.ArgumentParser:
     final.add_argument("--verify-final", action="store_true", help="verify the final installer MD5 manifest")
     final.add_argument("--postprocess-only", action="store_true", help="resume reconstruction from extracted files")
     p.add_argument("--final-manifest", type=Path, help="use this installer manifest with --verify-final")
+    p.add_argument(
+        "--language", type=language_code, metavar="CODE",
+        help="install one language of a multi-language repack (ita, eng, rus, ...)",
+    )
     return p
+
+
+def language_code(value):
+    """A language folder name, never a path."""
+    if not re.fullmatch(r"[A-Za-z]{2,8}", value):
+        raise argparse.ArgumentTypeError(f"not a language code: {value}")
+    return value.lower()
 
 
 class Terminated(KeyboardInterrupt):
@@ -433,6 +446,8 @@ def _main(argv: list[str] | None = None) -> int:
             else:
                 innoextract = find_tool("FITUNPACK_INNOEXTRACT", ["innoextract"])
                 manifest = load_final_manifest(repack.setup, innoextract) if repack.setup and innoextract else {}
+                if not manifest and args.language:
+                    manifest = manifest_entries(languages.listing(out, args.language))
             if not manifest:
                 print("FINAL_OUTPUT_UNVERIFIED installer manifest unavailable")
                 return EXIT_EXTRACT
@@ -514,7 +529,8 @@ def _main(argv: list[str] | None = None) -> int:
             if postprocess_plan(setup_id, paths) is None:
                 raise ArchiveError("POSTPROCESS_UNSUPPORTED no reconstruction profile")
             manifest = finish_postprocessing(
-                out, repack.setup, setup_id, paths, run, progress.log, progress=progress
+                out, repack.setup, setup_id, paths, run, progress.log, progress=progress,
+                language=args.language,
             )
         except (ArchiveError, OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"error: {error}", file=sys.stderr)
@@ -660,6 +676,7 @@ def _main(argv: list[str] | None = None) -> int:
             progress=progress,
             work_dir=args.work_root,
             threads=args.threads,
+            language=args.language,
         )
     except (ToolMissing, SpaceError) as e:
         print(f"error: {e}", file=sys.stderr)
@@ -677,7 +694,7 @@ def _main(argv: list[str] | None = None) -> int:
         try:
             manifest = finish_postprocessing(
                 out, repack.setup, profile_id(repack.setup), paths, run, progress.log,
-                progress=progress,
+                progress=progress, language=args.language,
             )
         except (ArchiveError, OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"error: {error}", file=sys.stderr)

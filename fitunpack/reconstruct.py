@@ -38,6 +38,28 @@ def checked_path(root, relative):
     return root
 
 
+def existing_path(root, relative):
+    """``checked_path``, ignoring letter case where the exact name is absent.
+
+    Installer lists are written for Windows, which treats ``Main.pak`` and
+    ``main.pak`` as one file.
+    """
+    exact = checked_path(root, relative)
+    if exact.exists():
+        return exact
+    current = Path(root)
+    for part in exact.relative_to(root).parts:
+        step = current / part
+        if not step.exists() and current.is_dir():
+            matches = [entry for entry in current.iterdir() if entry.name.lower() == part.lower()]
+            if len(matches) == 1:
+                step = matches[0]
+        current = step
+        if current.is_symlink():
+            raise ArchiveError(f"installer path is a symlink: {current}")
+    return current
+
+
 def manifest_entries(manifest):
     entries = []
     for raw in manifest.read_text(encoding="utf-8-sig").splitlines():

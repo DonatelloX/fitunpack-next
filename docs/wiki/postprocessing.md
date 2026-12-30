@@ -147,3 +147,47 @@ all extracted-file CRCs and all four installer MD5 entries. A second
 automatic run reused the archive checkpoints and accepted the already
 patched output. On WSL, set `-o` to a separate directory such as
 `INPUT/extract` when the source archives already live under `Games`.
+
+
+## Inner pack (`inner.fgpack`)
+
+Alcuni installer (verificato su LEGO 2K Drive) estraggono `inner.fgpack` e la patch
+`inner.fgpack.x5`. fitunpack riproduce in modo nativo i due passaggi dell'installer,
+senza eseguire i suoi programmi:
+
+1. `oggfsb.py` sostituisce `fsb.exe`: riunisce i pacchetti Vorbis degli stream Ogg
+   in un file FSB5. L'output è identico byte per byte a quello di `fsb.exe` sul
+   pacchetto di LEGO 2K Drive.
+2. `hpatchz` applica `inner.fgpack.x5`. Il risultato è un archivio FreeArc
+   non compresso con i file finali.
+
+I file mancanti vengono pubblicati solo se tutti corrispondono agli MD5
+dell'installer. `inner.fgpack` e la patch restano nella cartella; `--cleanup` li
+rimuove. Per completare un'estrazione già fatta:
+
+```bash
+fitunpack REPACK --postprocess-only -o OUTPUT
+```
+
+## Patch dell'installer e lingua (`Patch.pak`, `*.x2`)
+
+Alcuni repack (Spider-Man Shattered Dimensions) estraggono la versione russa del
+gioco e la trasformano dopo l'estrazione. fitunpack fa gli stessi passaggi senza
+eseguire programmi Windows come processi e senza Wine:
+
+1. `Data/Patch.pak` (RTPatch). `_native/rtpatch.cpp` carica la `patchw32.dll` a
+   32 bit dell'installer (accettata solo con l'hash verificato). La DLL vede la
+   cartella del gioco come `C:\g` in copia su scrittura: l'originale è solo letto,
+   i file modificati finiscono in un'area separata.
+2. `nome.x2`: dimensione finale a 64 bit, poi record offset/lunghezza/byte
+   (`litpatch.py`).
+3. `--language ita`: copia `ita/...` nella cartella del gioco e verifica tutto
+   contro `ita/_Redist/fitgirl.md5`. Con `rus` le patch non si applicano.
+
+Ogni file viene pubblicato solo se il suo MD5 è nel manifest dell'installer o in
+un elenco `<lingua>/_Redist/fitgirl.md5`. Senza `--language` l'output resta
+`FINAL_OUTPUT_UNVERIFIED`.
+
+Il caricatore RTPatch fornisce solo le funzioni di Windows usate da quella DLL:
+una funzione mancante ferma tutto con il suo nome. È compilato con `g++ -m32
+-nostdlib`, quindi non richiede le librerie a 32 bit.

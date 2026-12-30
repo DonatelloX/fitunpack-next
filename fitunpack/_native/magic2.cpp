@@ -27,11 +27,15 @@ static constexpr U64 memory_limit = 2ULL << 30;
 static int input_fd = -1, output_fd = -1;
 static std::atomic<U64> input_position{0}, input_remaining{0}, output_count{0};
 static thread_local unsigned last_error;
+static int window_fd = -1;
+static U64 window_position;
+static std::string window_path;
+static void remove_window() { if (window_fd >= 0) ::unlink(window_path.c_str()); }
 [[noreturn]] static void fail(const char* reason) {
     std::fprintf(stderr, "magic2: %s (read-position=%llu remaining=%llu output=%llu)\n", reason,
         (unsigned long long)input_position, (unsigned long long)input_remaining,
         (unsigned long long)output_count);
-    std::fflush(stderr); std::_Exit(2);
+    std::fflush(stderr); remove_window(); std::_Exit(2);
 }
 static void guest_thread_environment() {
     // The pinned CRT's stack probe reads NT_TIB.StackLimit through GS:0x10.
@@ -50,6 +54,62 @@ static void guest_thread_environment() {
     if (::syscall(SYS_arch_prctl, ARCH_SET_GS, tib.data())) fail("cannot set guest GS record");
 }
 static std::mutex io_mutex;
+// Large streams make the decoder page its window to a temporary file through the
+// C runtime of the EXE. That runtime was never started, so these replace its
+// five file functions. The one "stream" is the file next to the output.
+static int MS window_open(void** stream, const char*, const char*) {
+    std::lock_guard<std::mutex> lock(io_mutex);
+    if (!stream || window_fd >= 0) fail("unsupported temporary file request");
+    ::unlink(window_path.c_str());
+    window_fd = ::open(window_path.c_str(), O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+    if (window_fd < 0) fail("cannot create the temporary window file");
+    *stream = &window_fd;
+    return 0;
+}
+static int MS window_seek(void* stream, long long offset, int origin) {
+    std::lock_guard<std::mutex> lock(io_mutex);
+    if (stream != &window_fd || offset < 0 || origin != 0) fail("unsupported temporary file seek");
+    window_position = offset;
+    return 0;
+}
+static std::size_t window_transfer(void* buffer, std::size_t size, std::size_t count, void* stream, bool write) {
+    std::lock_guard<std::mutex> lock(io_mutex);
+    if (stream != &window_fd || !size || count > memory_limit / size) fail("unsupported temporary file transfer");
+    const std::size_t total = size * count;
+    std::size_t done = 0, chunk = 1 << 20;
+    unsigned refused = 0;
+    while (done < total) {
+        auto* at = static_cast<char*>(buffer) + done;
+        const auto part = std::min(chunk, total - done);
+        const auto n = write ? ::pwrite(window_fd, at, part, window_position)
+                             : ::pread(window_fd, at, part, window_position);
+        if (n < 0 && errno == EINTR) continue;
+        // Writes to Windows drives from WSL2 can lack memory for large requests.
+        if (n < 0 && errno == ENOMEM && ++refused < 20) { chunk = 16 << 10; ::usleep(100000); continue; }
+        if (n < 0 || (write && !n)) fail("temporary window file transfer failed");
+        if (!n) break;
+        done += n; window_position += n;
+    }
+    return done / size;
+}
+static std::size_t MS window_read(void* buffer, std::size_t size, std::size_t count, void* stream) {
+    return window_transfer(buffer, size, count, stream, false);
+}
+static std::size_t MS window_write(const void* buffer, std::size_t size, std::size_t count, void* stream) {
+    return window_transfer(const_cast<void*>(buffer), size, count, stream, true);
+}
+static int MS window_flush(void* stream) {
+    if (stream != &window_fd) fail("unsupported temporary file flush");
+    return 0;
+}
+// The decoder deletes its temporary file by name. Only the window file exists.
+static int MS delete_file(const char*) { return 1; }
+// mov rax, target; jmp rax
+static void redirect(void* function, const void* target) {
+    unsigned char code[12] = {0x48, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xe0};
+    std::memcpy(code + 2, &target, 8);
+    std::memcpy(function, code, sizeof(code));
+}
 static int MS read_file(void* handle, void* buffer, unsigned count, unsigned* actual, void* overlap) {
     std::lock_guard<std::mutex> lock(io_mutex);
     if (overlap || std::intptr_t(handle) != input_fd || !actual) fail("unsupported ReadFile");
@@ -314,6 +374,7 @@ static void* resolve(const std::string& dll, const std::string& symbol) {
     if (dll != "KERNEL32.dll" && dll != "kernel32.dll") return nullptr;
 #define IMPORT(name, callback) if (symbol == name) return reinterpret_cast<void*>(&callback)
     IMPORT("ReadFile", read_file); IMPORT("WriteFile", write_file);
+    IMPORT("DeleteFileA", delete_file);
     IMPORT("GetProcessHeap", process_heap); IMPORT("HeapAlloc", heap_alloc);
     IMPORT("HeapFree", heap_free); IMPORT("HeapReAlloc", heap_realloc); IMPORT("HeapSize", heap_size);
     IMPORT("VirtualAlloc", virtual_alloc); IMPORT("VirtualFree", virtual_free);
@@ -360,6 +421,15 @@ int main(int argc, char** argv) {
         output_fd = ::open(argv[5], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
         if (output_fd < 0) fail("cannot exclusively create output");
         if (argc == 8) limit_cpu_time(seconds); else ::alarm(seconds);
+        window_path = std::string(argv[5]) + ".window";
+        const auto hook = [&](unsigned rva, auto* function) {
+            redirect(reinterpret_cast<void*>(image.address(rva)), reinterpret_cast<const void*>(function));
+        };
+        hook(0x45830, &window_open);
+        hook(0x4529c, &window_seek);
+        hook(0x45c34, &window_read);
+        hook(0x454e4, &window_write);
+        hook(0x4571c, &window_flush);
         guest_thread_environment();
         alignas(64) std::array<unsigned char, 0x2a0> context{};
         int mode = 1;
@@ -375,6 +445,7 @@ int main(int argc, char** argv) {
         if (::close(output_fd)) fail("output close failed");
         std::fflush(stderr);
         // A process boundary owns detached guest threads and all image/heap lifetime.
+        remove_window();
         std::_Exit(result ? 2 : 0);
     } catch (const std::exception& e) { std::fprintf(stderr, "magic2: %s\n", e.what()); return 2; }
 }

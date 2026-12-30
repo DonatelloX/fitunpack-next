@@ -372,6 +372,7 @@ def extract(
     progress=None,
     work_dir: Path | None = None,
     threads: int | None = None,
+    language: str | None = None,
 ) -> dict | None:
     """Extract every job. Native modes return the manifest once it is verified."""
     progress = progress or Progress(log, enabled=False)
@@ -382,7 +383,7 @@ def extract(
             return extract_native(
                 jobs, out, setup, resume=resume, log=log, farc=farc, automatic=automatic,
                 ram_limit_mb=ram_limit_mb, keep_intermediate=keep_intermediate, progress=progress,
-                work_dir=work_dir, threads=threads,
+                work_dir=work_dir, threads=threads, language=language,
             )
         except (
             ArchiveError,
