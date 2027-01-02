@@ -1,9 +1,9 @@
 # fitunpack-next wiki for agents
 
-fitunpack is a Linux CLI that verifies FreeArc containers, extracts them with a
-suitable decoder and reconstructs selected installer layouts. It never runs the
-installer. These pages give the entry points and the invariants. The linked
-reports hold the evidence.
+fitunpack is a Linux CLI for verifying and extracting FitGirl repacks. It
+selects a decoder for each FreeArc archive and reconstructs supported installer
+layouts without running the installer. This wiki documents entry points, project
+invariants and validation results.
 
 ## Find the page for your task
 

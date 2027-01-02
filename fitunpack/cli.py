@@ -33,6 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="fitunpack",
         description="Verify and unpack a repack folder without running the Windows installer.",
+        epilog="Run fitunpack download --help for the optional Easy Downloader integration.",
     )
     p.add_argument(
         "folder",
@@ -261,6 +262,11 @@ class Terminated(KeyboardInterrupt):
 
 def main(argv: list[str] | None = None) -> int:
     """Run the CLI with colors and icons on a terminal and plain text elsewhere."""
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["download"]:
+        from .download import main as download
+
+        return download(argv[1:])
     with decorated():
         return _guarded(argv)
 

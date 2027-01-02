@@ -1,9 +1,8 @@
 # fitunpack
 
-fitunpack verifies and unpacks fitgirl repacks on Linux without
-starting the Windows installer or using Wine. It checks the supplied archive
-checksums before extraction, supports selective components and resumable runs,
-and can optionally add the extracted game to Steam.
+fitunpack is a Linux CLI for verifying and extracting FitGirl repacks. It checks
+the supplied archive checksums before extraction, supports selective components
+and resumable runs, and can optionally add the extracted game to Steam.
 
 By default, fitunpack selects a verified decoder for each archive: the pinned
 farc build or the built-in native pipeline. `--native`, `--farc` and
@@ -15,6 +14,30 @@ farc build or the built-in native pipeline. `--native`, `--farc` and
 fitunpack /path/to/repack --verify-only   # check the archive checksums, extract nothing
 fitunpack /path/to/repack                 # verify, then extract (rerun the same command to resume)
 ```
+
+## Optional download command
+
+Install [Easy Downloader](https://github.com/JoyNath1337/Fitgirl-Easy-Downloader)
+from its upstream repository with its own Python environment. Use the Python
+version and browser requirements documented upstream.
+
+```bash
+checkout="$HOME/.local/share/fitunpack/easy-downloader"
+git clone https://github.com/JoyNath1337/Fitgirl-Easy-Downloader "$checkout"
+python3.13 -m venv "$checkout/.venv"
+"$checkout/.venv/bin/python" -m pip install -r "$checkout/requirements.txt"
+
+fitunpack download --links links.txt -o ~/Downloads/fitunpack
+fitunpack download --update
+```
+
+Use one link per line in `links.txt`. The command copies that list into a
+download workspace and prints the path to the downloaded files. Rerun with the
+same list and output directory to resume. Use `--checkout` to point to a
+different local checkout. Updates fast-forward the upstream checkout and report
+the selected commit. If upstream changes its dependencies, rerun the pip command
+above. Use the usual `fitunpack FOLDER --verify-only` command once the repack
+folder and its checksum list are available.
 
 ## Requirements
 

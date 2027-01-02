@@ -38,12 +38,20 @@ permission to use that implementation. Protected transformations are outside
 the registry's scope. Keep manifests, original executables and any key material
 outside the repository.
 
-For a comparison with an authorized Windows decoder, specify `"runtime":
-"wine"` on its entry and add `"wine_prefix": "./test-prefix"` at the top
-level, pointing to an existing prefix. Wine is found on PATH or through
-`FITUNPACK_WINE`. The decoder is copied into a temporary directory, so it
-must be self-contained. Wine and native programs run with the user's
-permissions. The manifest is appropriate only for programs the operator trusts.
+For an authorized Windows decoder, set `"runtime": "wine"` on its entry.
+Wine is found on PATH or through `FITUNPACK_WINE`. For a relocatable distribution
+point that variable at its `bin/wine`. The sandbox requires `bwrap` (Bubblewrap)
+and Linux user namespaces. If sandbox setup fails, extraction stops at that stage.
+
+Each Wine stage starts offline with a fresh temporary prefix. In Windows,
+`W:` contains the working directory and the selected executable. `C:` contains
+the temporary Wine system and the default `Z:` mapping is removed before the
+decoder starts. The sandbox mounts Wine and required system paths read-only.
+The host home, mounted drives, repack folder and destination are excluded.
+The decoder reads and writes through stdin and stdout. It must be self-contained.
+Wine runs in console mode with Explorer, desktop integration and the browser,
+.NET and multimedia add-ons disabled. The installer remains data throughout.
+Older manifests may still contain `wine_prefix` and Wine stages ignore it.
 
 ## Diagnosing compatibility and extraction
 
